@@ -1,4 +1,6 @@
 """The only module that talks to an LLM SDK (Gemini or Anthropic). No `temperature`: depth is set by `effort`."""
+import asyncio
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -20,6 +22,15 @@ Effort = Literal["low", "medium", "high"]
 Tier = Literal["main", "fast"]
 Recorder = Callable[[dict[str, Any]], None]
 _WAIT = wait_exponential_jitter(initial=1, max=8)  # tests replace with wait_none()
+_RETRY_IN = re.compile(r"retry in ([\d.]+)s", re.IGNORECASE)
+
+
+def _wait(rs: Any) -> float:
+    """Exponential jitter, but never shorter than the provider's own 'retry in Ns' hint (capped)."""
+    base = _WAIT(rs)
+    exc = rs.outcome.exception() if rs.outcome else None
+    m = _RETRY_IN.search(str(exc)) if exc else None
+    return max(base, min(float(m.group(1)) + 1, 60.0)) if m else base
 # Gemini thinking tokens count against max_output_tokens and are billed as output.
 _THINKING = {"low": 1024, "medium": 4096, "high": 8192}
 _GEMINI_REFUSAL = {"SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"}
@@ -76,6 +87,8 @@ class LLMClient:
                    else anthropic.AsyncAnthropic(api_key=self.s.llm_api_key, max_retries=0))
         self.sdk: Any = sdk
         self.recorder = recorder
+        self._gate = asyncio.Lock()
+        self._next_ok = 0.0
 
     def _model_and_prices(self, tier: Tier) -> tuple[str, float, float]:
         s = self.s
@@ -91,7 +104,7 @@ class LLMClient:
         t0 = time.monotonic()
         try:
             async for attempt in AsyncRetrying(
-                stop=stop_after_attempt(3), wait=_WAIT, retry=retry_if_exception(_transient),
+                stop=stop_after_attempt(3), wait=_wait, retry=retry_if_exception(_transient),
                 reraise=True,
             ):
                 with attempt:
@@ -111,9 +124,18 @@ class LLMClient:
         self._record(ctx, purpose, model, effort, t_in, t_out, cost, t0, True, None)
         return LLMResult(text, t_in, t_out, cost)
 
+    async def _throttle(self) -> None:
+        if not self.s.llm_rpm:
+            return
+        async with self._gate:  # one call slot every 60/rpm seconds, shared by parallel agents
+            now = time.monotonic()
+            await asyncio.sleep(max(0.0, self._next_ok - now))
+            self._next_ok = max(now, self._next_ok) + 60.0 / self.s.llm_rpm
+
     async def _call(self, model: str, system: str, prompt: str | list[dict], effort: Effort,
                     max_tokens: int, schema: type[BaseModel] | None) -> tuple[str, str, int, int]:
         """One provider call -> (text, stop in ok|refusal|max_tokens, tokens_in, tokens_out)."""
+        await self._throttle()
         if self.gemini:
             turns = [{"role": "user", "content": prompt}] if isinstance(prompt, str) else prompt
             contents = [genai_types.Content(role="model" if m["role"] == "assistant" else "user",

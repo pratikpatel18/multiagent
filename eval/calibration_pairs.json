@@ -1,0 +1,219 @@
+[
+ {
+  "url": "https://www.orbiqhq.com/eu-regulations/gdpr-article-33",
+  "chunk": "By\n:   Anna Bley\n\nPublished\n:   May 31, 2026\n\nUpdated\n:   Jul 6, 2026\n\nGDPR · Data Protection · Breach Notification · Compliance\n\n**GDPR Article 33 requires a data controller to notify the competent supervisory authority of a personal data breach without undue delay and, where feasible, within 72 hours of becoming aware of it — unless the breach is unlikely to result in a risk to the rights and freedoms of natural persons. The 72-hour clock starts at awareness, not at the end of your investigation. Missing the deadline is a separate, fineable infringement.**\n\n*Average daily breach notifications across the EEA rose sharply in 2025 to 443 per day, a 22% increase according to the [DLA Piper GDPR Fines and Data Breach Survey: January 2026](https://www.dlapiper.com/en/insights/publications/2026/01/dla-piper-gdpr-fines-and-data-breach-survey-january-2026).",
+  "statement": "Controllers must tell the supervisory authority about a breach without undue delay, unless it is unlikely to put individuals at risk.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://www.orbiqhq.com/eu-regulations/gdpr-article-33",
+  "chunk": "By\n:   Anna Bley\n\nPublished\n:   May 31, 2026\n\nUpdated\n:   Jul 6, 2026\n\nGDPR · Data Protection · Breach Notification · Compliance\n\n**GDPR Article 33 requires a data controller to notify the competent supervisory authority of a personal data breach without undue delay and, where feasible, within 72 hours of becoming aware of it — unless the breach is unlikely to result in a risk to the rights and freedoms of natural persons. The 72-hour clock starts at awareness, not at the end of your investigation. Missing the deadline is a separate, fineable infringement.**\n\n*Average daily breach notifications across the EEA rose sharply in 2025 to 443 per day, a 22% increase according to the [DLA Piper GDPR Fines and Data Breach Survey: January 2026](https://www.dlapiper.com/en/insights/publications/2026/01/dla-piper-gdpr-fines-and-data-breach-survey-january-2026).",
+  "statement": "The deadline clock starts when the controller becomes aware of the breach, not when the investigation ends.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://www.orbiqhq.com/eu-regulations/gdpr-article-33",
+  "chunk": "By\n:   Anna Bley\n\nPublished\n:   May 31, 2026\n\nUpdated\n:   Jul 6, 2026\n\nGDPR · Data Protection · Breach Notification · Compliance\n\n**GDPR Article 33 requires a data controller to notify the competent supervisory authority of a personal data breach without undue delay and, where feasible, within 72 hours of becoming aware of it — unless the breach is unlikely to result in a risk to the rights and freedoms of natural persons. The 72-hour clock starts at awareness, not at the end of your investigation. Missing the deadline is a separate, fineable infringement.**\n\n*Average daily breach notifications across the EEA rose sharply in 2025 to 443 per day, a 22% increase according to the [DLA Piper GDPR Fines and Data Breach Survey: January 2026](https://www.dlapiper.com/en/insights/publications/2026/01/dla-piper-gdpr-fines-and-data-breach-survey-january-2026).",
+  "statement": "Controllers must also notify every affected individual directly in all cases.",
+  "supports": false,
+  "kind": "hard_neg"
+ },
+ {
+  "url": "https://www.orbiqhq.com/eu-regulations/gdpr-article-33",
+  "chunk": "By\n:   Anna Bley\n\nPublished\n:   May 31, 2026\n\nUpdated\n:   Jul 6, 2026\n\nGDPR · Data Protection · Breach Notification · Compliance\n\n**GDPR Article 33 requires a data controller to notify the competent supervisory authority of a personal data breach without undue delay and, where feasible, within 72 hours of becoming aware of it — unless the breach is unlikely to result in a risk to the rights and freedoms of natural persons. The 72-hour clock starts at awareness, not at the end of your investigation. Missing the deadline is a separate, fineable infringement.**\n\n*Average daily breach notifications across the EEA rose sharply in 2025 to 443 per day, a 22% increase according to the [DLA Piper GDPR Fines and Data Breach Survey: January 2026](https://www.dlapiper.com/en/insights/publications/2026/01/dla-piper-gdpr-fines-and-data-breach-survey-january-2026).",
+  "statement": "Fines for late notification are capped at a fixed amount per day.",
+  "supports": false,
+  "kind": "hard_neg"
+ },
+ {
+  "url": "https://www.legiscope.com/blog/gdpr-article-33-breach-notification-authority.html",
+  "chunk": "## Platform\n\n# GDPR Article 33: Personal Data Breach Notification (72 Hours)\n\nGDPR Article 33: notify the supervisory authority within 72 hours of a personal data breach. Process, content, exemptions, and enforcement.\n\nSee how Legiscope connects privacy records, source material and review-controlled work.\n\n**In one sentence.** GDPR Article 33 requires the controller to **notify the supervisory authority of a personal data breach within 72 hours** of becoming aware of it, unless the breach is unlikely to result in a risk to the rights and freedoms of data subjects. The notification must include the nature of the breach, categories and approximate numbers affected, likely consequences, and measures taken or proposed. **Processors must notify the controller without undue delay** of any breach. Article 34 separately covers communication to data subjects when the risk is high.\n\nArticle 33 is the GDPR’s most operationally demanding obligation. The 72-hour deadline starts when the controller **becomes aware** of the breach — not when investigation completes.",
+  "statement": "The notification must describe the nature of the breach, who is affected, the likely consequences and the measures taken.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://www.legiscope.com/blog/gdpr-article-33-breach-notification-authority.html",
+  "chunk": "## Platform\n\n# GDPR Article 33: Personal Data Breach Notification (72 Hours)\n\nGDPR Article 33: notify the supervisory authority within 72 hours of a personal data breach. Process, content, exemptions, and enforcement.\n\nSee how Legiscope connects privacy records, source material and review-controlled work.\n\n**In one sentence.** GDPR Article 33 requires the controller to **notify the supervisory authority of a personal data breach within 72 hours** of becoming aware of it, unless the breach is unlikely to result in a risk to the rights and freedoms of data subjects. The notification must include the nature of the breach, categories and approximate numbers affected, likely consequences, and measures taken or proposed. **Processors must notify the controller without undue delay** of any breach. Article 34 separately covers communication to data subjects when the risk is high.\n\nArticle 33 is the GDPR’s most operationally demanding obligation. The 72-hour deadline starts when the controller **becomes aware** of the breach — not when investigation completes.",
+  "statement": "Controllers must notify the supervisory authority of a personal data breach.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://www.legiscope.com/blog/gdpr-article-33-breach-notification-authority.html",
+  "chunk": "## Platform\n\n# GDPR Article 33: Personal Data Breach Notification (72 Hours)\n\nGDPR Article 33: notify the supervisory authority within 72 hours of a personal data breach. Process, content, exemptions, and enforcement.\n\nSee how Legiscope connects privacy records, source material and review-controlled work.\n\n**In one sentence.** GDPR Article 33 requires the controller to **notify the supervisory authority of a personal data breach within 72 hours** of becoming aware of it, unless the breach is unlikely to result in a risk to the rights and freedoms of data subjects. The notification must include the nature of the breach, categories and approximate numbers affected, likely consequences, and measures taken or proposed. **Processors must notify the controller without undue delay** of any breach. Article 34 separately covers communication to data subjects when the risk is high.\n\nArticle 33 is the GDPR’s most operationally demanding obligation. The 72-hour deadline starts when the controller **becomes aware** of the breach — not when investigation completes.",
+  "statement": "The notification must be filed through a single EU-wide online portal.",
+  "supports": false,
+  "kind": "hard_neg"
+ },
+ {
+  "url": "https://www.legiscope.com/blog/gdpr-article-33-breach-notification-authority.html",
+  "chunk": "## Platform\n\n# GDPR Article 33: Personal Data Breach Notification (72 Hours)\n\nGDPR Article 33: notify the supervisory authority within 72 hours of a personal data breach. Process, content, exemptions, and enforcement.\n\nSee how Legiscope connects privacy records, source material and review-controlled work.\n\n**In one sentence.** GDPR Article 33 requires the controller to **notify the supervisory authority of a personal data breach within 72 hours** of becoming aware of it, unless the breach is unlikely to result in a risk to the rights and freedoms of data subjects. The notification must include the nature of the breach, categories and approximate numbers affected, likely consequences, and measures taken or proposed. **Processors must notify the controller without undue delay** of any breach. Article 34 separately covers communication to data subjects when the risk is high.\n\nArticle 33 is the GDPR’s most operationally demanding obligation. The 72-hour deadline starts when the controller **becomes aware** of the breach — not when investigation completes.",
+  "statement": "Coda charges for each doc maker rather than each viewer.",
+  "supports": false,
+  "kind": "easy_neg"
+ },
+ {
+  "url": "https://www.legiscope.com/blog/gdpr-article-33-breach-notification-authority.html",
+  "chunk": "Article 33 is the GDPR’s most operationally demanding obligation. The 72-hour deadline starts when the controller **becomes aware** of the breach — not when investigation completes. This means most controllers need a pre-built notification workflow ready before the first breach occurs, because the time pressure is real.\n\nFor the data subject communication, see [Article 34](https://www.legiscope.com/blog/gdpr-article-34-breach-communication.html). For security obligations: [Article 32 security](https://www.legiscope.com/blog/gdpr-article-32-security.html). For the end-to-end incident procedure: [the 72-hour breach response playbook](/blog/gdpr-data-breach-notification-playbook.html).\n\n## Key takeaways\n\n## 1. What triggers Article 33\n\nA “personal data breach” (Article 4(12)) means a breach of security leading to:",
+  "statement": "Most controllers need a notification workflow ready before a breach happens because time is short.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://www.legiscope.com/blog/gdpr-article-33-breach-notification-authority.html",
+  "chunk": "Article 33 is the GDPR’s most operationally demanding obligation. The 72-hour deadline starts when the controller **becomes aware** of the breach — not when investigation completes. This means most controllers need a pre-built notification workflow ready before the first breach occurs, because the time pressure is real.\n\nFor the data subject communication, see [Article 34](https://www.legiscope.com/blog/gdpr-article-34-breach-communication.html). For security obligations: [Article 32 security](https://www.legiscope.com/blog/gdpr-article-32-security.html). For the end-to-end incident procedure: [the 72-hour breach response playbook](/blog/gdpr-data-breach-notification-playbook.html).\n\n## Key takeaways\n\n## 1. What triggers Article 33\n\nA “personal data breach” (Article 4(12)) means a breach of security leading to:",
+  "statement": "Article 33 is described as one of the most operationally demanding obligations of the regulation.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://www.legiscope.com/blog/gdpr-article-33-breach-notification-authority.html",
+  "chunk": "Article 33 is the GDPR’s most operationally demanding obligation. The 72-hour deadline starts when the controller **becomes aware** of the breach — not when investigation completes. This means most controllers need a pre-built notification workflow ready before the first breach occurs, because the time pressure is real.\n\nFor the data subject communication, see [Article 34](https://www.legiscope.com/blog/gdpr-article-34-breach-communication.html). For security obligations: [Article 32 security](https://www.legiscope.com/blog/gdpr-article-32-security.html). For the end-to-end incident procedure: [the 72-hour breach response playbook](/blog/gdpr-data-breach-notification-playbook.html).\n\n## Key takeaways\n\n## 1. What triggers Article 33\n\nA “personal data breach” (Article 4(12)) means a breach of security leading to:",
+  "statement": "Article 33 only applies to companies that have appointed a data protection officer.",
+  "supports": false,
+  "kind": "hard_neg"
+ },
+ {
+  "url": "https://www.legiscope.com/blog/gdpr-article-33-breach-notification-authority.html",
+  "chunk": "Article 33 is the GDPR’s most operationally demanding obligation. The 72-hour deadline starts when the controller **becomes aware** of the breach — not when investigation completes. This means most controllers need a pre-built notification workflow ready before the first breach occurs, because the time pressure is real.\n\nFor the data subject communication, see [Article 34](https://www.legiscope.com/blog/gdpr-article-34-breach-communication.html). For security obligations: [Article 32 security](https://www.legiscope.com/blog/gdpr-article-32-security.html). For the end-to-end incident procedure: [the 72-hour breach response playbook](/blog/gdpr-data-breach-notification-playbook.html).\n\n## Key takeaways\n\n## 1. What triggers Article 33\n\nA “personal data breach” (Article 4(12)) means a breach of security leading to:",
+  "statement": "Notion Plus is billed per seat.",
+  "supports": false,
+  "kind": "easy_neg"
+ },
+ {
+  "url": "https://gdpr-law.eu/blog/gdpr-data-breach-notification-articles-33-34-72-hour-rule-risk-assessment-2026",
+  "chunk": "Begin risk assessment immediately.\n- **Risk assessment determines obligations:** Any risk triggers Article 33 notification to supervisory authorities. Only high risk triggers Article 34 individual notification.\n- **Phased notification is permitted:** Submit what you know within 72 hours and provide updates as investigation progresses—do not miss the deadline waiting for complete information.\n- **Processors must notify quickly:** Data Processing Agreements should require notification within 24-48 hours. Build processor escalation into your incident procedures.\n- **Documentation is mandatory:** All breaches, whether notified or not, must be registered with your reasoning documented. Supervisory authorities review this during investigations.\n- **Preparation prevents failure:** Pre-build incident response workflows, templates, and supervisory authority contacts. Test annually through tabletop exercises.\n\n## Article 33: Notification to the Supervisory Authority\n\n### The 72-Hour Deadline: What It Means and When the Clock Starts",
+  "statement": "Any risk triggers notification to the authority, while only high risk triggers notification to individuals.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://gdpr-law.eu/blog/gdpr-data-breach-notification-articles-33-34-72-hour-rule-risk-assessment-2026",
+  "chunk": "Begin risk assessment immediately.\n- **Risk assessment determines obligations:** Any risk triggers Article 33 notification to supervisory authorities. Only high risk triggers Article 34 individual notification.\n- **Phased notification is permitted:** Submit what you know within 72 hours and provide updates as investigation progresses—do not miss the deadline waiting for complete information.\n- **Processors must notify quickly:** Data Processing Agreements should require notification within 24-48 hours. Build processor escalation into your incident procedures.\n- **Documentation is mandatory:** All breaches, whether notified or not, must be registered with your reasoning documented. Supervisory authorities review this during investigations.\n- **Preparation prevents failure:** Pre-build incident response workflows, templates, and supervisory authority contacts. Test annually through tabletop exercises.\n\n## Article 33: Notification to the Supervisory Authority\n\n### The 72-Hour Deadline: What It Means and When the Clock Starts",
+  "statement": "Companies may submit partial information first and update the authority as the investigation continues.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://gdpr-law.eu/blog/gdpr-data-breach-notification-articles-33-34-72-hour-rule-risk-assessment-2026",
+  "chunk": "Begin risk assessment immediately.\n- **Risk assessment determines obligations:** Any risk triggers Article 33 notification to supervisory authorities. Only high risk triggers Article 34 individual notification.\n- **Phased notification is permitted:** Submit what you know within 72 hours and provide updates as investigation progresses—do not miss the deadline waiting for complete information.\n- **Processors must notify quickly:** Data Processing Agreements should require notification within 24-48 hours. Build processor escalation into your incident procedures.\n- **Documentation is mandatory:** All breaches, whether notified or not, must be registered with your reasoning documented. Supervisory authorities review this during investigations.\n- **Preparation prevents failure:** Pre-build incident response workflows, templates, and supervisory authority contacts. Test annually through tabletop exercises.\n\n## Article 33: Notification to the Supervisory Authority\n\n### The 72-Hour Deadline: What It Means and When the Clock Starts",
+  "statement": "All breaches must be documented internally, even those that are not notified.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://gdpr-law.eu/blog/gdpr-data-breach-notification-articles-33-34-72-hour-rule-risk-assessment-2026",
+  "chunk": "Begin risk assessment immediately.\n- **Risk assessment determines obligations:** Any risk triggers Article 33 notification to supervisory authorities. Only high risk triggers Article 34 individual notification.\n- **Phased notification is permitted:** Submit what you know within 72 hours and provide updates as investigation progresses—do not miss the deadline waiting for complete information.\n- **Processors must notify quickly:** Data Processing Agreements should require notification within 24-48 hours. Build processor escalation into your incident procedures.\n- **Documentation is mandatory:** All breaches, whether notified or not, must be registered with your reasoning documented. Supervisory authorities review this during investigations.\n- **Preparation prevents failure:** Pre-build incident response workflows, templates, and supervisory authority contacts. Test annually through tabletop exercises.\n\n## Article 33: Notification to the Supervisory Authority\n\n### The 72-Hour Deadline: What It Means and When the Clock Starts",
+  "statement": "Processors may wait until the investigation is complete before telling the controller.",
+  "supports": false,
+  "kind": "hard_neg"
+ },
+ {
+  "url": "https://gdpr-law.eu/blog/gdpr-data-breach-notification-articles-33-34-72-hour-rule-risk-assessment-2026",
+  "chunk": "## Understanding GDPR Data Breach Notification Requirements\n\nThe GDPR establishes a dual notification system requiring organisations to report qualifying breaches to supervisory authorities under Article 33 and, in certain circumstances, directly inform affected data subjects under Article 34. This dual approach means compliance officers and Data Protection Officers must navigate two distinct but interconnected obligations: notifying regulators and, where risk is sufficiently high, notifying individuals themselves.\n\nThe breach notification framework represents one of the GDPR's most operationally demanding requirements. Unlike abstract compliance principles, breach notification is a real-time, time-critical obligation that tests an organisation's preparation and response capabilities the moment a security incident occurs. The stakes are substantial—failure to meet these requirements can result in significant administrative fines and reputational damage.\n\n## Key Takeaways\n\n- **Article 33 is time-critical:** The 72-hour clock starts when you have reasonable awareness of a breach, not when investigation completes. Begin risk assessment immediately.\n- **Risk assessment determines obligations:** Any risk triggers Article 33 notification to supervisory authorities.",
+  "statement": "The regulation has two notification duties: one to the supervisory authority and one, in some cases, to affected individuals.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://gdpr-law.eu/blog/gdpr-data-breach-notification-articles-33-34-72-hour-rule-risk-assessment-2026",
+  "chunk": "## Understanding GDPR Data Breach Notification Requirements\n\nThe GDPR establishes a dual notification system requiring organisations to report qualifying breaches to supervisory authorities under Article 33 and, in certain circumstances, directly inform affected data subjects under Article 34. This dual approach means compliance officers and Data Protection Officers must navigate two distinct but interconnected obligations: notifying regulators and, where risk is sufficiently high, notifying individuals themselves.\n\nThe breach notification framework represents one of the GDPR's most operationally demanding requirements. Unlike abstract compliance principles, breach notification is a real-time, time-critical obligation that tests an organisation's preparation and response capabilities the moment a security incident occurs. The stakes are substantial—failure to meet these requirements can result in significant administrative fines and reputational damage.\n\n## Key Takeaways\n\n- **Article 33 is time-critical:** The 72-hour clock starts when you have reasonable awareness of a breach, not when investigation completes. Begin risk assessment immediately.\n- **Risk assessment determines obligations:** Any risk triggers Article 33 notification to supervisory authorities.",
+  "statement": "Breach notification rules apply only to companies headquartered in the EU.",
+  "supports": false,
+  "kind": "hard_neg"
+ },
+ {
+  "url": "https://gdpr-law.eu/blog/gdpr-data-breach-notification-articles-33-34-72-hour-rule-risk-assessment-2026",
+  "chunk": "## Understanding GDPR Data Breach Notification Requirements\n\nThe GDPR establishes a dual notification system requiring organisations to report qualifying breaches to supervisory authorities under Article 33 and, in certain circumstances, directly inform affected data subjects under Article 34. This dual approach means compliance officers and Data Protection Officers must navigate two distinct but interconnected obligations: notifying regulators and, where risk is sufficiently high, notifying individuals themselves.\n\nThe breach notification framework represents one of the GDPR's most operationally demanding requirements. Unlike abstract compliance principles, breach notification is a real-time, time-critical obligation that tests an organisation's preparation and response capabilities the moment a security incident occurs. The stakes are substantial—failure to meet these requirements can result in significant administrative fines and reputational damage.\n\n## Key Takeaways\n\n- **Article 33 is time-critical:** The 72-hour clock starts when you have reasonable awareness of a breach, not when investigation completes. Begin risk assessment immediately.\n- **Risk assessment determines obligations:** Any risk triggers Article 33 notification to supervisory authorities.",
+  "statement": "Business plans add AI meeting notes.",
+  "supports": false,
+  "kind": "easy_neg"
+ },
+ {
+  "url": "https://www.layer3labs.io/comparisons/notion-alternatives",
+  "chunk": "Notion lists Free at $0, Plus at $10 and Business at $20 per seat per month on yearly billing. Monthly billing costs $12 for Plus and $24 for Business. Enterprise is priced by quote. Business adds Notion Agent and the artificial intelligence (AI) feature Notion calls AI Meeting Notes.\n\nThe five alternatives are Coda, Slite, ClickUp, Craft and Obsidian. Four list a $0 starting tier. Slite starts at $10 per user per month billed yearly.\n\n## Notion and Five Alternatives by Published Price and Plan Cap\n\nScroll sideways to see all columns.\n\n| Product | Pricing & Plan Caps | Best for |\n|---|---|---|\n| Notion | Free $0; Plus $10 and Business $20 per seat per month on yearly billing ($12 and $24 on monthly billing); Enterprise is quote-based | Individuals on Free, or teams that want Notion Agent and AI Meeting Notes on Business |",
+  "statement": "Notion's Business plan adds an AI agent and AI meeting notes.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://www.layer3labs.io/comparisons/notion-alternatives",
+  "chunk": "Notion lists Free at $0, Plus at $10 and Business at $20 per seat per month on yearly billing. Monthly billing costs $12 for Plus and $24 for Business. Enterprise is priced by quote. Business adds Notion Agent and the artificial intelligence (AI) feature Notion calls AI Meeting Notes.\n\nThe five alternatives are Coda, Slite, ClickUp, Craft and Obsidian. Four list a $0 starting tier. Slite starts at $10 per user per month billed yearly.\n\n## Notion and Five Alternatives by Published Price and Plan Cap\n\nScroll sideways to see all columns.\n\n| Product | Pricing & Plan Caps | Best for |\n|---|---|---|\n| Notion | Free $0; Plus $10 and Business $20 per seat per month on yearly billing ($12 and $24 on monthly billing); Enterprise is quote-based | Individuals on Free, or teams that want Notion Agent and AI Meeting Notes on Business |",
+  "statement": "Enterprise pricing for Notion is by quote rather than a published price.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://www.layer3labs.io/comparisons/notion-alternatives",
+  "chunk": "Notion lists Free at $0, Plus at $10 and Business at $20 per seat per month on yearly billing. Monthly billing costs $12 for Plus and $24 for Business. Enterprise is priced by quote. Business adds Notion Agent and the artificial intelligence (AI) feature Notion calls AI Meeting Notes.\n\nThe five alternatives are Coda, Slite, ClickUp, Craft and Obsidian. Four list a $0 starting tier. Slite starts at $10 per user per month billed yearly.\n\n## Notion and Five Alternatives by Published Price and Plan Cap\n\nScroll sideways to see all columns.\n\n| Product | Pricing & Plan Caps | Best for |\n|---|---|---|\n| Notion | Free $0; Plus $10 and Business $20 per seat per month on yearly billing ($12 and $24 on monthly billing); Enterprise is quote-based | Individuals on Free, or teams that want Notion Agent and AI Meeting Notes on Business |",
+  "statement": "Notion's Free plan includes unlimited AI usage.",
+  "supports": false,
+  "kind": "hard_neg"
+ },
+ {
+  "url": "https://www.layer3labs.io/comparisons/notion-alternatives",
+  "chunk": "Notion lists Free at $0, Plus at $10 and Business at $20 per seat per month on yearly billing. Monthly billing costs $12 for Plus and $24 for Business. Enterprise is priced by quote. Business adds Notion Agent and the artificial intelligence (AI) feature Notion calls AI Meeting Notes.\n\nThe five alternatives are Coda, Slite, ClickUp, Craft and Obsidian. Four list a $0 starting tier. Slite starts at $10 per user per month billed yearly.\n\n## Notion and Five Alternatives by Published Price and Plan Cap\n\nScroll sideways to see all columns.\n\n| Product | Pricing & Plan Caps | Best for |\n|---|---|---|\n| Notion | Free $0; Plus $10 and Business $20 per seat per month on yearly billing ($12 and $24 on monthly billing); Enterprise is quote-based | Individuals on Free, or teams that want Notion Agent and AI Meeting Notes on Business |",
+  "statement": "Controllers must notify the authority after becoming aware of a breach.",
+  "supports": false,
+  "kind": "easy_neg"
+ },
+ {
+  "url": "https://www.smartsuite.com/blog/coda-vs-notion-vs-smartsuite",
+  "chunk": "The table compares the three on dated facts.\n\n- Coda's site says Coda is now Superhuman Docs. Its plans page lists Free, Pro, Business and Enterprise, priced per Doc Maker.\n- Entry paid prices on the pages read are $12 (Coda Pro), $10 (Notion Plus) and $15 (SmartSuite Team) a month on annual billing. The billing units differ.\n- Coda prices paid plans per Doc Maker. Notion charges per seat. SmartSuite charges users with edit permission.\n- Compare the paid role, not only the headline price.\n\n> **Disclosure.** SmartSuite publishes this comparison, and the platform is the third option. It is listed last because it is ours, not because of a score. We did not test each tool. Facts are as each vendor states them on its own pages, on the date shown.\n\n## How do Coda and Notion compare, with SmartSuite as a third option?\n\nEach price shows its billing basis. Prices are in USD.",
+  "statement": "Coda prices its paid plans per doc maker, while Notion charges per seat.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://www.smartsuite.com/blog/coda-vs-notion-vs-smartsuite",
+  "chunk": "The table compares the three on dated facts.\n\n- Coda's site says Coda is now Superhuman Docs. Its plans page lists Free, Pro, Business and Enterprise, priced per Doc Maker.\n- Entry paid prices on the pages read are $12 (Coda Pro), $10 (Notion Plus) and $15 (SmartSuite Team) a month on annual billing. The billing units differ.\n- Coda prices paid plans per Doc Maker. Notion charges per seat. SmartSuite charges users with edit permission.\n- Compare the paid role, not only the headline price.\n\n> **Disclosure.** SmartSuite publishes this comparison, and the platform is the third option. It is listed last because it is ours, not because of a score. We did not test each tool. Facts are as each vendor states them on its own pages, on the date shown.\n\n## How do Coda and Notion compare, with SmartSuite as a third option?\n\nEach price shows its billing basis. Prices are in USD.",
+  "statement": "SmartSuite publishes this comparison and discloses that it is one of the products compared.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://www.smartsuite.com/blog/coda-vs-notion-vs-smartsuite",
+  "chunk": "The table compares the three on dated facts.\n\n- Coda's site says Coda is now Superhuman Docs. Its plans page lists Free, Pro, Business and Enterprise, priced per Doc Maker.\n- Entry paid prices on the pages read are $12 (Coda Pro), $10 (Notion Plus) and $15 (SmartSuite Team) a month on annual billing. The billing units differ.\n- Coda prices paid plans per Doc Maker. Notion charges per seat. SmartSuite charges users with edit permission.\n- Compare the paid role, not only the headline price.\n\n> **Disclosure.** SmartSuite publishes this comparison, and the platform is the third option. It is listed last because it is ours, not because of a score. We did not test each tool. Facts are as each vendor states them on its own pages, on the date shown.\n\n## How do Coda and Notion compare, with SmartSuite as a third option?\n\nEach price shows its billing basis. Prices are in USD.",
+  "statement": "Notion charges only the users who have edit permission.",
+  "supports": false,
+  "kind": "hard_neg"
+ },
+ {
+  "url": "https://www.smartsuite.com/blog/coda-vs-notion-vs-smartsuite",
+  "chunk": "The table compares the three on dated facts.\n\n- Coda's site says Coda is now Superhuman Docs. Its plans page lists Free, Pro, Business and Enterprise, priced per Doc Maker.\n- Entry paid prices on the pages read are $12 (Coda Pro), $10 (Notion Plus) and $15 (SmartSuite Team) a month on annual billing. The billing units differ.\n- Coda prices paid plans per Doc Maker. Notion charges per seat. SmartSuite charges users with edit permission.\n- Compare the paid role, not only the headline price.\n\n> **Disclosure.** SmartSuite publishes this comparison, and the platform is the third option. It is listed last because it is ours, not because of a score. We did not test each tool. Facts are as each vendor states them on its own pages, on the date shown.\n\n## How do Coda and Notion compare, with SmartSuite as a third option?\n\nEach price shows its billing basis. Prices are in USD.",
+  "statement": "Missing the notification deadline is a separate infringement.",
+  "supports": false,
+  "kind": "easy_neg"
+ },
+ {
+  "url": "https://photes.io/blog/posts/notion-vs-coda",
+  "chunk": "## Features Comparison\n\nBoth Coda and Notion combine document editing, spreadsheet-like tables, and collaboration tools, making them suitable for various tasks. Coda stands out with advanced automation and customization, ideal for users needing app-like functionality, while Notion is praised for its intuitive interface and extensive templates, perfect for general productivity and note-taking.\n\n## Pricing Breakdown\n\nHere's how their pricing stacks up:\n\n* **Coda**: Free plan, Pro at $10/month per doc maker, Team at $30/month per doc maker, Enterprise custom.\n* **Notion**: Free plan, Plus at $10/month per seat, Business at $15/month per seat, Enterprise custom.\n\nBoth offer student discounts, with Notion providing a free Plus plan for students and Coda offering a free Pro plan.\n\n## Use Case Recommendations\n\n* **Students**: Notion is recommended for its ease of use and abundant student-focused resources, like templates for class notes and assignment tracking (Notion for Students).",
+  "statement": "Coda is noted for automation and customization, while Notion is praised for its interface and templates.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://photes.io/blog/posts/notion-vs-coda",
+  "chunk": "## Features Comparison\n\nBoth Coda and Notion combine document editing, spreadsheet-like tables, and collaboration tools, making them suitable for various tasks. Coda stands out with advanced automation and customization, ideal for users needing app-like functionality, while Notion is praised for its intuitive interface and extensive templates, perfect for general productivity and note-taking.\n\n## Pricing Breakdown\n\nHere's how their pricing stacks up:\n\n* **Coda**: Free plan, Pro at $10/month per doc maker, Team at $30/month per doc maker, Enterprise custom.\n* **Notion**: Free plan, Plus at $10/month per seat, Business at $15/month per seat, Enterprise custom.\n\nBoth offer student discounts, with Notion providing a free Plus plan for students and Coda offering a free Pro plan.\n\n## Use Case Recommendations\n\n* **Students**: Notion is recommended for its ease of use and abundant student-focused resources, like templates for class notes and assignment tracking (Notion for Students).",
+  "statement": "Both products offer student discounts.",
+  "supports": true,
+  "kind": "pos"
+ },
+ {
+  "url": "https://photes.io/blog/posts/notion-vs-coda",
+  "chunk": "## Features Comparison\n\nBoth Coda and Notion combine document editing, spreadsheet-like tables, and collaboration tools, making them suitable for various tasks. Coda stands out with advanced automation and customization, ideal for users needing app-like functionality, while Notion is praised for its intuitive interface and extensive templates, perfect for general productivity and note-taking.\n\n## Pricing Breakdown\n\nHere's how their pricing stacks up:\n\n* **Coda**: Free plan, Pro at $10/month per doc maker, Team at $30/month per doc maker, Enterprise custom.\n* **Notion**: Free plan, Plus at $10/month per seat, Business at $15/month per seat, Enterprise custom.\n\nBoth offer student discounts, with Notion providing a free Plus plan for students and Coda offering a free Pro plan.\n\n## Use Case Recommendations\n\n* **Students**: Notion is recommended for its ease of use and abundant student-focused resources, like templates for class notes and assignment tracking (Notion for Students).",
+  "statement": "Coda has a better mobile app than Notion.",
+  "supports": false,
+  "kind": "hard_neg"
+ },
+ {
+  "url": "https://photes.io/blog/posts/notion-vs-coda",
+  "chunk": "## Features Comparison\n\nBoth Coda and Notion combine document editing, spreadsheet-like tables, and collaboration tools, making them suitable for various tasks. Coda stands out with advanced automation and customization, ideal for users needing app-like functionality, while Notion is praised for its intuitive interface and extensive templates, perfect for general productivity and note-taking.\n\n## Pricing Breakdown\n\nHere's how their pricing stacks up:\n\n* **Coda**: Free plan, Pro at $10/month per doc maker, Team at $30/month per doc maker, Enterprise custom.\n* **Notion**: Free plan, Plus at $10/month per seat, Business at $15/month per seat, Enterprise custom.\n\nBoth offer student discounts, with Notion providing a free Plus plan for students and Coda offering a free Pro plan.\n\n## Use Case Recommendations\n\n* **Students**: Notion is recommended for its ease of use and abundant student-focused resources, like templates for class notes and assignment tracking (Notion for Students).",
+  "statement": "Supervisory authorities can fine organisations that miss the deadline.",
+  "supports": false,
+  "kind": "easy_neg"
+ }
+]

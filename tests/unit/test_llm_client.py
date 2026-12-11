@@ -185,3 +185,15 @@ async def test_blank_key_fails_clearly(env):
     env.setenv("GEMINI_API_KEY", "")
     with pytest.raises(ValueError, match="GEMINI_API_KEY"):
         lc.LLMClient(Settings(_env_file=None))
+
+
+async def test_retry_waits_for_provider_hint_and_rpm_spaces_calls(gmake, monkeypatch):
+    class RS:  # tenacity retry state stand-in
+        outcome = type("O", (), {"exception": lambda s: RuntimeError("Please retry in 23.8s.")})()
+    assert lc._wait(RS()) == pytest.approx(24.8)  # _WAIT is wait_none() in tests -> hint wins
+    c, _ = gmake(GResp(), GResp())
+    c.s.llm_rpm = 600  # 0.1 s per call
+    t0 = lc.time.monotonic()
+    await c.complete(purpose="x", system="s", prompt="p", ctx=ctx())
+    await c.complete(purpose="x", system="s", prompt="p", ctx=ctx())
+    assert lc.time.monotonic() - t0 >= 0.09

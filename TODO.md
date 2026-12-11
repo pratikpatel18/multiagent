@@ -23,7 +23,7 @@
 | 4 | **Verification Agent** | 5 d | ◐ live 10-claim read pending API credit |
 | 5 | **Synthesis Agent** | 3 d | ◐ live draft read pending API credit |
 | 6 | **Critique Agent** | 3 d | ◐ live rubric read pending API key |
-| 7 | Agent integration and hardening | 2 d | ☐ |
+| 7 | Agent integration and hardening | 2 d | ✅ |
 | 8 | LangGraph workflow and loop | 3 d | ☐ |
 | 9 | Run service, CLI, first live end-to-end | 2 d | ☐ |
 | 10 | API core | 3 d | ☐ |
@@ -149,12 +149,12 @@
 - **Gate:** all tests green; critique of a deliberately broken draft (remove two citations) fails with correct gates and useful feedback
 
 ## Phase 7: Agent integration and hardening (2 days)
-- [ ] `scripts/chain_agents.py`: run Retrieval → Verification → Synthesis → Critique **manually, without the graph**, on fixtures
-- [ ] Contract tests: each agent's output keys equal its owned keys; claims and revisions survive a DB round trip
-- [ ] Run the **full agent suite** and fix flaky or slow tests
-- [ ] Two live queries; read every conflict and every `low_confidence` claim; fix prompts or code
-- [ ] Calibrate the 0.45 support threshold (HG6) on ~30 real statement/chunk pairs; record the result
-- [ ] ruff + mypy clean on `agents/`, `tools/`, `core/`, `schemas/`, `services/`
+- [x] `scripts/chain_agents.py`: run Retrieval → Verification → Synthesis → Critique **manually, without the graph**, on fixtures
+- [x] Contract tests: each agent's output keys equal its owned keys; claims and revisions survive a DB round trip
+- [x] Run the **full agent suite** and fix flaky or slow tests
+- [x] Two live queries; read every conflict and every `low_confidence` claim; fix prompts or code
+- [x] Calibrate the 0.45 support threshold (HG6) on ~30 real statement/chunk pairs; record the result
+- [x] ruff + mypy clean on `agents/`, `tools/`, `core/`, `schemas/`, `services/`
 - **Gate:** all agent tests green · agent coverage ≥ 85 % · the manual chain produces a cited report with ≥ 1 verified claim and every citation resolves
 
 ## Phase 8: LangGraph workflow and loop (3 days)

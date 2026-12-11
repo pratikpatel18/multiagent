@@ -16,6 +16,7 @@ from agents.verification_rules import (
     parse_period,
     periods_comparable,
     same_position,
+    same_unit,
 )
 
 
@@ -115,3 +116,17 @@ def test_cluster_and_merge_and_components():
     assert same_position(F("Private"), F("private ")) and same_position(F(None), F(None))
     adj = {(0, 1), (1, 0)}
     assert components(3, lambda i, j: (i, j) in adj) == [[0, 1], [2]]
+
+
+def test_live_unit_phrasings_compare_as_the_same_measure():
+    # real Gemini output for one Notion price: free-text units that differ only in wording
+    assert normalize_unit("$15/user/mo", "USD per user per month") == "usd"
+    assert normalize_unit("$20", "USD per member per month") == "usd"
+    assert normalize_unit("$10", "per month") == "usd"  # symbol in the value, unit is only a qualifier
+    assert normalize_unit("20", "dollars/seat") == "usd"
+    assert normalize_unit("7", "seats") == "seats" and normalize_unit("7", "per month") is None
+    a = F("$15/user/mo", "USD per user per month")
+    b = F("$20", "USD per member per month")
+    assert same_unit(a, b) and is_contradiction(a, b, "neutral")  # type: ignore[arg-type]
+    assert not same_unit(F("$10", "USD per month"), F("$120", "USD per year"))  # billing period differs
+    assert not is_contradiction(F("$10", "usd"), F("$10.1", "USD per user per month"), "neutral")

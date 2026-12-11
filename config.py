@@ -11,7 +11,7 @@ EMBEDDING_MAX_TOKENS = 256  # all-MiniLM-L6-v2 silently truncates beyond this
 
 # shortcut: list prices copied by hand; check provider pricing pages and override via .env.
 _PROVIDER_DEFAULTS = {
-    "gemini": {"llm_model": "gemini-2.5-pro", "llm_model_fast": "gemini-2.5-flash",
+    "gemini": {"llm_model": "gemini-3.8-flash", "llm_model_fast": "gemini-3.5-flash-lite",
                "price_in_per_mtok": 1.25, "price_out_per_mtok": 10.0,
                "price_fast_in_per_mtok": 0.30, "price_fast_out_per_mtok": 2.50},
     "anthropic": {"llm_model": "claude-sonnet-5-5", "llm_model_fast": "claude-haiku-5-5",
@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     # Unset -> the provider's default (see _PROVIDER_DEFAULTS); prices are USD per million tokens.
     llm_model: str = ""
     llm_model_fast: str = ""
+    llm_rpm: int = Field(0, ge=0)  # client-side cap on LLM calls per minute; 0 = off (free tiers need it)
     price_in_per_mtok: float | None = Field(None, gt=0)
     price_out_per_mtok: float | None = Field(None, gt=0)
     price_fast_in_per_mtok: float | None = Field(None, gt=0)

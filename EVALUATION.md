@@ -81,3 +81,28 @@ Small n · queries chosen by the author · manual baseline by one person · web 
 ## 8. Resume-safe phrasing
 
 Good: "Reduced research-report turnaround from ~2 h (hand-timed, n=3) to ~4 min on a 15-query benchmark; 9X % of 50 spot-checked claims were grounded." Bad: any number not in `results.md`, or "100 % accurate".
+
+## 9. HG6 cosine cutoff calibration (Phase 7)
+
+**Data:** `eval/calibration_pairs.json`: 31 (statement, chunk) pairs without numbers (numbers go through the numeric check, not the cosine). Chunks are real web passages retrieved with Tavily (Notion/Coda pricing, GDPR Article 33). Statements were written by the author: 16 faithful paraphrases (`pos`), 9 same-topic claims the chunk does not make (`hard_neg`), 6 off-topic (`easy_neg`). Reproduce: `PYTHONPATH=. python scripts/calibrate_threshold.py`.
+
+| Group | n | min | median | max (cosine) |
+|---|---|---|---|---|
+| supported | 16 | 0.38 | 0.55 | 0.73 |
+| same-topic, not stated | 9 | 0.19 | 0.45 | 0.65 |
+| off-topic | 6 | 0.00 | 0.08 | 0.21 |
+
+| Cutoff | supported kept | off-topic rejected | same-topic rejected | accuracy |
+|---|---|---|---|---|
+| 0.35 | 16/16 | 6/6 | 2/9 | 0.77 |
+| 0.40 | 15/16 | 6/6 | 3/9 | 0.77 |
+| **0.45** | **14/16** | **6/6** | **4/9** | **0.77** |
+| 0.50 | 9/16 | 6/6 | 5/9 | 0.65 |
+| 0.55 | 8/16 | 6/6 | 7/9 | 0.68 |
+
+**Decision:** keep **0.45**. Accuracy is flat from 0.35 to 0.45 and drops fast above 0.50 (it rejects true paraphrases); 0.45 is the top of the plateau, so it catches the most wrong citations without that drop. Cost: 2 of 16 true statements (cosine 0.38 to 0.45) are flagged and get one revision round.
+
+**What it cannot do:** cosine does not see negation or invented details on the same topic (5 of 9 such claims scored above 0.45). That is the rubric LLM's and the verification judge's job; HG6 is a cheap floor against off-topic citations, not proof of support.
+
+**Threats to validity:** 31 pairs, one annotator, cutoff chosen and measured on the same set, statements written by the author rather than by the writer model. Re-run on real Synthesis output once the live gates are open (`tests/unit/test_calibration.py` guards the current numbers).
+

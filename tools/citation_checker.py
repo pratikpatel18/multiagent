@@ -7,7 +7,7 @@ from schemas.report_schema import CITE_ID, Report
 
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 TOL = 0.02
-MIN_COSINE = 0.45  # calibrate in Phase 7
+MIN_COSINE = 0.45  # calibrated in Phase 7 on eval/calibration_pairs.json (EVALUATION.md section 9)
 
 
 def numbers(text: str) -> list[float]:

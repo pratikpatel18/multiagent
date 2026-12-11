@@ -46,20 +46,35 @@ def numbers_agree(a: str | None, b: str | None, tol: float = 0.02) -> bool:
     return abs(x - y) <= tol * max(abs(x), abs(y))
 
 
+_UNIT_WORD = re.compile(r"[a-z]+|[%$€£₹]")
+_BILLING = re.compile(r"(?:per|/|a)\s*(year|yr|annum|annual|month|mo)\b")
+
+
 def normalize_unit(value: str | None, unit: str | None) -> str | None:
-    """Explicit unit wins; otherwise infer from a symbol in the value ('15%', '$20')."""
-    if unit and unit.strip():
-        u = unit.strip().lower()
-        return _UNIT_ALIASES.get(u, u)
+    """Base measure only: a currency or percent found in the unit text wins ('USD per user per
+    month' -> usd), then a symbol in the value ('$20'); otherwise the unit without its 'per ...' part."""
+    u = (unit or "").strip().lower()
+    for w in _UNIT_WORD.findall(u):
+        if w in _UNIT_ALIASES:
+            return _UNIT_ALIASES[w]
     for ch in _SYMBOLS:
         if value and ch in value:
             return _UNIT_ALIASES[ch]
-    return None
+    base = re.split(r"\bper\b|/", u)[0].strip()
+    return base or None
+
+
+def billing_period(unit: str | None) -> str | None:
+    m = _BILLING.search((unit or "").lower())
+    return None if not m else ("year" if m[1] in ("year", "yr", "annum", "annual") else "month")
 
 
 def same_unit(a: Facts, b: Facts) -> bool:
     # Missing on one side counts as different: different units are not compared.
-    return normalize_unit(a.value, a.unit) == normalize_unit(b.value, b.unit)
+    if normalize_unit(a.value, a.unit) != normalize_unit(b.value, b.unit):
+        return False
+    pa, pb = billing_period(a.unit), billing_period(b.unit)
+    return pa is None or pb is None or pa == pb  # $10 per month vs $120 per year is not a conflict
 
 
 # --- time periods --------------------------------------------------------------------------
