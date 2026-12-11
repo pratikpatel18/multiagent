@@ -10,9 +10,11 @@ EMBEDDING_MAX_TOKENS = 256  # all-MiniLM-L6-v2 silently truncates beyond this
 
 
 # shortcut: list prices copied by hand; check provider pricing pages and override via .env.
+# Gemini prices checked 2026-12-11 on aistudio.google.com/docs/pricing. gemini-3.8-flash is
+# $0.75/$3.75 until 2026-12-31, then $1.50/$7.50; we use the later (higher) price so budgets stay safe.
 _PROVIDER_DEFAULTS = {
     "gemini": {"llm_model": "gemini-3.8-flash", "llm_model_fast": "gemini-3.5-flash-lite",
-               "price_in_per_mtok": 1.25, "price_out_per_mtok": 10.0,
+               "price_in_per_mtok": 1.50, "price_out_per_mtok": 7.50,
                "price_fast_in_per_mtok": 0.30, "price_fast_out_per_mtok": 2.50},
     "anthropic": {"llm_model": "claude-sonnet-5-5", "llm_model_fast": "claude-haiku-5-5",
                   "price_in_per_mtok": 2.0, "price_out_per_mtok": 10.0,
@@ -56,6 +58,7 @@ class Settings(BaseSettings):
     critique_pass_threshold: float = Field(0.80, ge=0.5, le=0.95)
     max_revisions: int = Field(3, ge=1, le=5)
     run_timeout_seconds: int = Field(600, gt=0)
+    llm_call_timeout_seconds: int = Field(120, gt=0)  # per attempt; also capped at the run's time left
     run_max_cost_usd: float = Field(1.00, gt=0)
     rate_limit_per_minute: int = Field(10, gt=0)
     max_concurrent_runs: int = Field(2, gt=0)

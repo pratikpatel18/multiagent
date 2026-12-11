@@ -61,6 +61,24 @@ async def test_429_retried_then_succeeds_no_temperature(make):
     assert "temperature" not in sdk.calls[0] and sdk.calls[0]["output_config"]["effort"] == "low"
 
 
+async def test_hung_call_is_cut_at_the_run_deadline(make):
+    import asyncio
+    import time
+
+    class Hang(SDK):
+        async def create(self, **kw):
+            await asyncio.sleep(30)
+
+    c, _sdk, rec = make()
+    c.sdk = Hang()
+    cx = ctx()
+    cx.deadline = time.monotonic() + 0.05
+    t0 = time.monotonic()
+    with pytest.raises(StopRun) as e:  # attempt 1 times out, the retry sees the passed deadline
+        await c.complete(purpose="x", system="s", prompt="p", ctx=cx)
+    assert e.value.reason == "timeout" and time.monotonic() - t0 < 5 and rec[0]["success"] is False
+
+
 async def test_400_not_retried(make):
     c, sdk, rec = make(status_err(400))
     with pytest.raises(anthropic.APIStatusError):
@@ -161,7 +179,7 @@ async def test_gemini_json_call_cost_includes_thinking_and_sends_schema(gmake):
     cfg = sdk.calls[0]["config"]
     assert out.answer == "ok" and cfg.response_mime_type == "application/json"
     assert cfg.response_json_schema["properties"]["answer"] and cfg.thinking_config.thinking_budget == 1024
-    assert cx.tokens_out == 500 and cx.spent_usd == pytest.approx(1000 * 1.25 / 1e6 + 500 * 10 / 1e6)
+    assert cx.tokens_out == 500 and cx.spent_usd == pytest.approx(1000 * 1.5 / 1e6 + 500 * 7.5 / 1e6)
 
 
 async def test_gemini_repair_turns_use_model_role(gmake):

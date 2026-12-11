@@ -67,6 +67,8 @@ class LLMResult:
 def _transient(e: BaseException) -> bool:
     if isinstance(e, genai_errors.APIError):
         return e.code == 429 or e.code >= 500
+    if isinstance(e, TimeoutError):  # our own per-call cap (asyncio.TimeoutError is TimeoutError on 3.11+)
+        return True
     if isinstance(e, httpx.TransportError):  # Gemini SDK is httpx-based; includes timeouts
         return True
     if isinstance(e, anthropic.APIStatusError):
@@ -108,8 +110,11 @@ class LLMClient:
                 reraise=True,
             ):
                 with attempt:
-                    text, stop, t_in, t_out = await self._call(
-                        model, system, prompt, effort, max_tokens, schema)
+                    ctx.check()  # a retry must not outlive cancel / deadline / budget
+                    left = (ctx.deadline - time.monotonic()) if ctx.deadline is not None else 1e9
+                    text, stop, t_in, t_out = await asyncio.wait_for(
+                        self._call(model, system, prompt, effort, max_tokens, schema),
+                        timeout=max(0.001, min(self.s.llm_call_timeout_seconds, left)))
             if stop == "refusal":
                 raise LLMRefusal(f"{purpose}: model refused")
             if stop == "max_tokens":
