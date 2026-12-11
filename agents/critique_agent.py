@@ -115,6 +115,8 @@ class CritiqueAgent(BaseAgent):
         with self.engine.begin() as c:
             ts.insert_critique(c, state["run_id"], ts.get_revision_id(c, state["run_id"], state["iteration"]),
                                result, threshold)
+        self._emit("critique_result", {"iteration": result["iteration"], "overall_score": score, "passed": passed,
+                                       "hard_gate_failures": fails, "feedback_count": len(feedback)})
         return {"critiques": [result], "feedback": result["feedback"], "passed": passed}
 
     @staticmethod

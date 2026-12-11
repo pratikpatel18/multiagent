@@ -27,7 +27,7 @@
 | 8 | LangGraph workflow and loop | 3 d | ✅ |
 | 9 | Run service, CLI, first live end-to-end | 2 d | ◐ live end-to-end pending Gemini quota |
 | 10 | API core | 3 d | ◐ live curl example pending Gemini quota |
-| 11 | API extras: SSE, evidence, export, health | 3 d | ☐ |
+| 11 | API extras: SSE, evidence, export, health | 3 d | ✅ |
 | 12 | Knowledge base and demo seed | 2 d | ☐ |
 | 13 | Streamlit dashboard | 4 d | ☐ |
 | 14 | Docker Compose and deployment | 2 d | ☐ |
@@ -199,15 +199,15 @@
 - **Gate:** all API core tests green; curl/PowerShell example from [API.md](API.md) works against a live run
 
 ## Phase 11: API extras (3 days)
-- [ ] `/report` (json, md, docx), `/trace?since_step`, `/sources`, `/claims`, `/citations`, `/revisions`
-- [ ] `/stream` SSE (replay, heartbeat, `Last-Event-ID`); polling fallback documented
-- [ ] `/cancel`, `DELETE /research/{id}`, `POST /claims/{ref}/label`, `/metrics/summary`
+- [x] `/report` (json, md, docx), `/trace?since_step`, `/sources`, `/claims`, `/citations`, `/revisions`
+- [x] `/stream` SSE (replay, heartbeat, `Last-Event-ID`); polling fallback documented
+- [x] `/cancel`, `DELETE /research/{id}`, `POST /claims/{ref}/label`, `/metrics/summary`
 - **Tests to pass**
-  - [ ] Export formats keep citations and the Sources section; unfinished run → 409
-  - [ ] Claims filter by `status`; evidence included on request
-  - [ ] SSE events arrive in order, replay on reconnect, close after `run_finished`
-  - [ ] Cancel running → 202 and final `cancelled`; cancel finished → 409; delete running → 409
-  - [ ] Claim label saved and counted in `v_benchmark_accuracy`
+  - [x] Export formats keep citations and the Sources section; unfinished run → 409
+  - [x] Claims filter by `status`; evidence included on request
+  - [x] SSE events arrive in order, replay on reconnect, close after `run_finished`
+  - [x] Cancel running → 202 and final `cancelled`; cancel finished → 409; delete running → 409
+  - [x] Claim label saved and counted in `v_benchmark_accuracy`
 - **Gate:** all tests green; every endpoint in the [API.md](API.md) table responds as documented, except `/documents` (Phase 12) and `/benchmarks` (Phase 17)
 
 ## Phase 12: Knowledge base and demo seed (2 days)

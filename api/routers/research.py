@@ -3,13 +3,18 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
-from api.deps import Principal, authenticate, rate_limited
+from api.deps import Principal, authenticate, get_run_or_404, rate_limited
 from api.errors import ApiError
+from core import read_service as rd
 from core import trace_service as ts
 from schemas.api_schema import ResearchRequest, RunCreated, RunList
+from schemas.report_schema import Report
+from services.export_service import to_docx
 
 router = APIRouter(prefix="/research", tags=["research"])
 
@@ -91,16 +96,10 @@ def list_runs(request: Request, _: Principal = Depends(authenticate),
 
 @router.get("/{run_id}")
 def get_run(run_id: str, request: Request, _: Principal = Depends(authenticate)) -> dict[str, Any]:
-    try:
-        uid = uuid.UUID(run_id)
-    except ValueError:
-        raise ApiError(404, "NOT_FOUND", "Run not found") from None
+    run = get_run_or_404(request, run_id)
+    out: dict[str, Any] = {**_created(run), "started_at": _iso(run["started_at"]),
+                           "completed_at": _iso(run["completed_at"]), "warnings": run["warnings"]}
     with request.app.state.engine.connect() as c:
-        run = ts.get_run(c, uid)
-        if run is None:
-            raise ApiError(404, "NOT_FOUND", "Run not found")
-        out: dict[str, Any] = {**_created(run), "started_at": _iso(run["started_at"]),
-                               "completed_at": _iso(run["completed_at"]), "warnings": run["warnings"]}
         if run["status"] in ("queued", "running"):
             out["progress"] = {**ts.run_progress(c, run_id), "sub_queries": run["sub_queries"]}
         elif run["status"] == "completed":
@@ -110,8 +109,51 @@ def get_run(run_id: str, request: Request, _: Principal = Depends(authenticate))
                                 "tokens_out": run["total_output_tokens"], "total_cost_usd": _num(run["total_cost_usd"]),
                                 "search_calls": run["search_calls"], **ts.run_metrics(c, run_id)},
                        report=ts.get_report_content(c, run_id))
-        elif run["status"] == "failed":
-            out["error"] = {"code": run["error_code"], "message": run["error_message"]}
-        else:  # cancelled
-            out["outcome"] = run["outcome"]
+    if run["status"] == "failed":
+        out["error"] = {"code": run["error_code"], "message": run["error_message"]}
+    elif run["status"] == "cancelled":
+        out["outcome"] = run["outcome"]
     return out
+
+
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+@router.get("/{run_id}/report")
+def get_report(run_id: str, request: Request, _: Principal = Depends(authenticate), fmt: str = Query("json", alias="format"),
+               revision: int | None = Query(None, ge=1), include_trace: bool = False) -> Response:
+    if fmt not in ("json", "md", "docx"):
+        raise ApiError(400, "BAD_REQUEST", "format must be json, md or docx")
+    run = get_run_or_404(request, run_id)
+    if run["status"] in ("queued", "running"):
+        raise ApiError(409, "RUN_NOT_FINISHED", "The run has not finished yet")
+    with request.app.state.engine.connect() as c:
+        rep = rd.report_for_export(c, run_id, revision)
+        steps = rd.trace_steps(c, run_id) if include_trace else None
+    if rep is None:
+        raise ApiError(404, "NOT_FOUND", "This run has no such report")
+    if fmt == "md":
+        return Response(rep["markdown"], media_type="text/markdown; charset=utf-8")
+    if fmt == "docx":
+        return Response(to_docx(Report.model_validate(rep["content"])), media_type=DOCX,
+                        headers={"Content-Disposition": f'attachment; filename="research_{run_id}.docx"'})
+    body = {**rep["content"], **({"trace": steps} if steps is not None else {})}
+    return JSONResponse(jsonable_encoder(body))
+
+
+@router.post("/{run_id}/cancel", status_code=202)
+def cancel_run(run_id: str, request: Request, _: Principal = Depends(authenticate)) -> dict[str, Any]:
+    run = get_run_or_404(request, run_id)
+    if not request.app.state.run_service.cancel(run_id):
+        raise ApiError(409, "RUN_ALREADY_FINISHED", "The run has already finished")
+    return {"run_id": run_id, "status": run["status"], "cancel_requested": True}
+
+
+@router.delete("/{run_id}", status_code=204)
+def delete_run(run_id: str, request: Request, _: Principal = Depends(authenticate)) -> Response:
+    run = get_run_or_404(request, run_id)
+    if run["status"] in ("queued", "running"):
+        raise ApiError(409, "RUN_IN_PROGRESS", "Cancel the run and wait for it to stop before deleting it")
+    with request.app.state.engine.begin() as c:
+        rd.delete_run(c, run_id)
+    return Response(status_code=204)

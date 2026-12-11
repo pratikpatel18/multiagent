@@ -36,6 +36,7 @@ multiagent/
 │   ├── llm_client.py            # provider abstraction, retries, JSON repair, cost
 │   ├── embed_service.py         # singleton embedding model
 │   ├── trace_service.py         # repository functions (runs, traces, sources, claims, …)
+│   ├── read_service.py          # read-side queries for the evidence endpoints and metrics
 │   ├── events.py                # in-process EventBus (replay + SSE)
 │   └── logging_setup.py         # JSON logs, run_id contextvar, secret redaction
 ├── services/
@@ -45,7 +46,7 @@ multiagent/
 │   ├── main.py                  # app factory, lifespan, CORS, error handlers, request-ID
 │   ├── deps.py                  # auth, rate limit, shared objects from app.state
 │   ├── errors.py                # ApiError + handlers: one error envelope, no stack traces
-│   └── routers/                 # research.py documents.py benchmarks.py health.py
+│   └── routers/                 # research.py evidence.py stream.py metrics.py health.py (documents.py, benchmarks.py later)
 ├── dashboard/
 │   ├── app.py                   # Streamlit entry (Research · History · Documents · Metrics)
 │   └── components/              # trace_view.py report_view.py conflicts_view.py

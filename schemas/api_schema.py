@@ -76,3 +76,9 @@ class RunList(BaseModel):
     limit: int
     offset: int
     items: list[RunListItem]
+
+
+class ClaimLabel(BaseModel):
+    grounded: bool
+    error_type: Literal["false_verified", "false_conflict", "wrong_chunk", "other"] | None = None
+    notes: str | None = Field(None, max_length=2000)

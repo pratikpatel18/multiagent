@@ -120,7 +120,10 @@ async def test_events_run_from_run_started_to_run_finished(engine, cleanup):
     assert types[0] == "run_started" and types[-1] == "run_finished"
     started = [e["data"]["agent"] for e in svc.bus.history(rid) if e["type"] == "agent_started"]
     assert started == ["retrieval", "verification", "synthesis", "critique", "finalize"]
-    assert svc.bus.history(rid)[-1]["data"] == {"status": "completed", "outcome": "passed", "error_code": None}
+    fin = svc.bus.history(rid)[-1]["data"]
+    assert (fin["status"], fin["outcome"], fin["error_code"], fin["final_score"]) == ("completed", "passed", None, 0.9)
+    assert fin["duration_ms"] > 0 and fin["links"]["report"] == f"/research/{rid}/report"
+    assert "critique_result" in types
 
 
 async def test_start_runs_in_the_background(engine, cleanup):

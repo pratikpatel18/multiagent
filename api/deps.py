@@ -4,13 +4,16 @@ import hmac
 import math
 import threading
 import time
+import uuid
 from collections import defaultdict, deque
 from dataclasses import dataclass
+from typing import Any
 
 from fastapi import Header, Request
 from sqlalchemy import Engine, text
 
 from api.errors import ApiError
+from core import trace_service as ts
 from services.run_service import RunService
 
 WINDOW = 60.0
@@ -81,6 +84,18 @@ def rate_limited(request: Request, *, principal: Principal) -> None:
     if not ok:
         raise ApiError(429, "RATE_LIMITED", f"Limit is {principal.rate_limit} requests per minute",
                        headers={"Retry-After": str(max(1, math.ceil(reset)))})
+
+
+def get_run_or_404(request: Request, run_id: str) -> dict[str, Any]:
+    try:
+        uid = uuid.UUID(run_id)
+    except ValueError:
+        raise ApiError(404, "NOT_FOUND", "Run not found") from None
+    with request.app.state.engine.connect() as c:
+        run = ts.get_run(c, uid)
+    if run is None:
+        raise ApiError(404, "NOT_FOUND", "Run not found")
+    return run
 
 
 def run_service(request: Request) -> RunService:

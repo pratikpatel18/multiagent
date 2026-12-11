@@ -104,4 +104,10 @@ class RunService:
             ts.update_status(c, run_id, status, outcome, code, message)  # type: ignore[arg-type]
             ts.set_run_totals(c, run_id, out.get("iteration", 0), best["overall_score"] if best else None,
                               out.get("passed") if status == "completed" else None, out.get("warnings", []))
-        self.bus.publish(run_id, "run_finished", {"status": status, "outcome": outcome, "error_code": code})
+        with self.engine.connect() as c:
+            done = ts.get_run(c, run_id) or {}  # type: ignore[arg-type]
+        score = done.get("final_score")
+        self.bus.publish(run_id, "run_finished", {
+            "status": status, "outcome": outcome, "error_code": code, "final_score": None if score is None else float(score),
+            "duration_ms": done.get("duration_ms"),
+            "links": {"self": f"/research/{run_id}", "report": f"/research/{run_id}/report"}})

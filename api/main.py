@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.deps import RateLimiter, seed_api_key
 from api.errors import error_response, install_error_handlers
-from api.routers import health, research
+from api.routers import evidence, health, metrics, research, stream
 from config import Settings, get_settings
 from core.logging_setup import setup_logging
 from db.session import get_engine
@@ -62,4 +62,6 @@ def create_app(settings: Settings | None = None, engine: Any = None, run_service
 
     app.include_router(health.router)
     app.include_router(research.router)
+    for r in (evidence.router, stream.router, metrics.router):
+        app.include_router(r)
     return app
