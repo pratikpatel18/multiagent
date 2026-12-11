@@ -29,3 +29,7 @@ class LLMTruncated(AppError):
 
 class SearchUnavailable(AppError):
     code = "SEARCH_UNAVAILABLE"
+
+
+class NoSourcesFound(AppError):
+    code = "NO_SOURCES_FOUND"

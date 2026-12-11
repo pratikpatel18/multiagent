@@ -25,6 +25,17 @@ class RunContext:
     spent_usd: float = 0.0
     tokens_in: int = 0
     tokens_out: int = 0
+    deadline: float | None = None  # time.monotonic() value
+    cancel_check: Callable[[], bool] | None = None  # reads cancel_requested from the DB
+
+    def check(self) -> None:
+        """Called at node entry and before every LLM call."""
+        if self.cancel_check and self.cancel_check():
+            raise StopRun("cancelled")
+        if self.deadline is not None and time.monotonic() >= self.deadline:
+            raise StopRun("timeout")
+        if self.spent_usd >= self.max_cost_usd:
+            raise StopRun("budget")
 
 
 @dataclass
@@ -58,8 +69,7 @@ class LLMClient:
     async def complete(self, *, purpose: str, system: str, prompt: str | list[dict],
                        ctx: RunContext, tier: Tier = "main", effort: Effort = "medium",
                        max_tokens: int = 16000, schema: type[BaseModel] | None = None) -> LLMResult:
-        if ctx.spent_usd >= ctx.max_cost_usd:
-            raise StopRun("budget")  # checked BEFORE the call
+        ctx.check()  # cancel / timeout / budget, all BEFORE the call
         model, p_in, p_out = self._model_and_prices(tier)
         messages: Any = [{"role": "user", "content": prompt}] if isinstance(prompt, str) else prompt
         out_cfg: Any = {"effort": effort}

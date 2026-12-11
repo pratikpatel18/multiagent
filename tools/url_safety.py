@@ -67,3 +67,24 @@ def strip_tracking(url: str) -> str:
 
 def content_hash(text: str) -> str:
     return hashlib.sha256(" ".join(text.lower().split()).encode()).hexdigest()
+
+
+_NEWS = {"reuters.com", "apnews.com", "bbc.com", "bbc.co.uk", "nytimes.com", "wsj.com", "ft.com",
+         "bloomberg.com", "theguardian.com", "cnbc.com", "washingtonpost.com", "economist.com"}
+_BLOGS = {"medium.com", "substack.com", "wordpress.com", "blogspot.com"}
+
+
+def reliability_prior(domain: str, origin: str) -> float:
+    """Documented heuristic prior (AGENTS.md section 4), not a measurement."""
+    d = domain.lower()
+    if origin == "internal":
+        return 0.9
+    if not d:
+        return 0.4
+    if d.endswith((".gov", ".edu")) or ".gov." in d or ".edu." in d:
+        return 0.8
+    if d in _NEWS:
+        return 0.8
+    if d in _BLOGS or "blog" in d:
+        return 0.5
+    return 0.6

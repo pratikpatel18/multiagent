@@ -44,3 +44,23 @@ def conn(engine):
         tx = c.begin()
         yield c
         tx.rollback()
+
+
+@pytest.fixture
+def new_run(engine):
+    from core import trace_service as ts
+    ids = []
+
+    def make() -> str:
+        with engine.begin() as c:
+            ids.append(ts.create_run(c, "compare acme and globex pricing"))
+        return str(ids[-1])
+    yield make
+    with engine.begin() as c:
+        for rid in ids:
+            c.execute(text("DELETE FROM research_runs WHERE id = :i"), {"i": rid})
+
+
+@pytest.fixture
+def run_id(new_run):
+    return new_run()

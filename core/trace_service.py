@@ -59,3 +59,83 @@ def record_llm_call(conn: Connection, call: dict[str, Any]) -> None:
         ),
         call,
     )
+
+
+def open_trace(conn: Connection, run_id: str, step_index: int, agent: str, iteration: int,
+               prompt_version: str | None, input_summary: dict[str, Any]) -> int:
+    return conn.execute(
+        text(
+            "INSERT INTO agent_traces (run_id, step_index, agent, iteration, prompt_version, "
+            "input_summary) VALUES (:r, :s, CAST(:a AS agent_name), :i, :pv, CAST(:inp AS jsonb)) "
+            "RETURNING id"
+        ),
+        {"r": run_id, "s": step_index, "a": agent, "i": iteration, "pv": prompt_version,
+         "inp": json.dumps(input_summary, default=str)},
+    ).scalar_one()
+
+
+def close_trace(conn: Connection, trace_id: int, status: str, output_summary: dict[str, Any],
+                tokens_in: int, tokens_out: int, cost_usd: float,
+                tool_calls: list[dict[str, Any]], error: str | None = None) -> None:
+    conn.execute(
+        text(
+            "UPDATE agent_traces SET status = CAST(:st AS step_status), "
+            "output_summary = CAST(:o AS jsonb), tool_calls = CAST(:tc AS jsonb), "
+            "tokens_in = :ti, tokens_out = :to, cost_usd = :c, error = :e, ended_at = now(), "
+            "duration_ms = (extract(epoch FROM (clock_timestamp() - started_at)) * 1000)::int "
+            "WHERE id = :id"
+        ),
+        {"st": status, "o": json.dumps(output_summary, default=str),
+         "tc": json.dumps(tool_calls, default=str), "ti": tokens_in, "to": tokens_out,
+         "c": cost_usd, "e": error, "id": trace_id},
+    )
+
+
+def is_cancel_requested(conn: Connection, run_id: str) -> bool:
+    return bool(conn.execute(text("SELECT cancel_requested FROM research_runs WHERE id = :id"),
+                             {"id": run_id}).scalar())
+
+
+def insert_sources(conn: Connection, rows: list[dict[str, Any]]) -> None:
+    if rows:
+        conn.execute(
+            text(
+                "INSERT INTO sources (id, run_id, source_ref, origin, document_id, url, title, "
+                "domain, publisher_group, published_at, content_hash, reliability_score, "
+                "sub_query_index) VALUES (:id, :run_id, :source_ref, CAST(:origin AS source_origin), "
+                ":document_id, :url, :title, :domain, :publisher_group, :published_at, "
+                ":content_hash, :reliability_score, :sub_query_index)"
+            ), rows)
+
+
+def set_source_duplicates(conn: Connection, pairs: list[tuple[str, str]]) -> None:
+    for src, dup_of in pairs:
+        conn.execute(text("UPDATE sources SET duplicate_of = :d WHERE id = :s"),
+                     {"d": dup_of, "s": src})
+
+
+def insert_chunks(conn: Connection, rows: list[dict[str, Any]]) -> None:
+    if rows:
+        conn.execute(
+            text(
+                "INSERT INTO source_chunks (id, run_id, source_id, chunk_ref, chunk_index, text, "
+                "token_count, char_start, char_end, embedding_model, retrieval_score, "
+                "sub_query_index) VALUES (:id, :run_id, :source_id, :chunk_ref, :chunk_index, "
+                ":text, :token_count, :char_start, :char_end, :embedding_model, "
+                ":retrieval_score, :sub_query_index)"
+            ), rows)
+
+
+def get_internal_chunks(conn: Connection, faiss_ids: list[int]) -> list[dict[str, Any]]:
+    if not faiss_ids:
+        return []
+    rows = conn.execute(
+        text(
+            "SELECT sc.faiss_id, sc.text, sc.token_count, sc.char_start, sc.char_end, "
+            "sc.document_id, d.title, d.source_uri, d.content_hash, d.ingested_at "
+            "FROM source_chunks sc JOIN documents d ON d.id = sc.document_id "
+            "WHERE sc.faiss_id = ANY(:ids) AND d.is_active"
+        ),
+        {"ids": faiss_ids},
+    ).mappings().all()
+    return [dict(r) for r in rows]

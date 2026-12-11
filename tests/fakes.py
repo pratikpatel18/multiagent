@@ -14,9 +14,7 @@ class FakeLLM:
         self.cost = cost_per_call
 
     def _next(self, purpose: str, ctx: RunContext) -> Any:
-        from core.errors import StopRun
-        if ctx.spent_usd >= ctx.max_cost_usd:
-            raise StopRun("budget")
+        ctx.check()
         if not self.script[purpose]:
             raise AssertionError(f"FakeLLM: no scripted response left for purpose {purpose!r}")
         item = self.script[purpose].pop(0)
