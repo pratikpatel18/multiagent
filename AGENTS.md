@@ -7,7 +7,7 @@
 | Concern | Implementation |
 |---|---|
 | Trace | Open an `agent_traces` row (`running`), close with `succeeded`/`failed`, duration, tokens, cost |
-| Retries | Handled in `llm_client` (Tenacity ×3, 1 s → 8 s, transient errors only) |
+| Retries | Handled in `llm_client` (Tenacity ×5, 2 s → 16 s with jitter (about 30 s in all), transient errors only) |
 | Cost guard | `llm_client` checks the run budget **before** each call and adds cost after it; a breach raises `StopRun("budget")` |
 | Cancellation / timeout | Check `cancel_requested` and the run deadline at node entry and before each LLM call; raise `StopRun("cancelled")` / `StopRun("timeout")` |
 | Stop handling | The BaseAgent node wrapper is the **only** place that catches `StopRun`. It closes the trace as `skipped` and returns `{"stop_reason": reason}`; the graph then routes to `finalize`. Any other exception fails the run |

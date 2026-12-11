@@ -28,7 +28,8 @@ T = TypeVar("T", bound=BaseModel)
 Effort = Literal["low", "medium", "high"]
 Tier = Literal["main", "fast"]
 Recorder = Callable[[dict[str, Any]], None]
-_WAIT = wait_exponential_jitter(initial=1, max=8)  # tests replace with wait_none()
+ATTEMPTS = 5  # 429/5xx/timeouts: waits of about 2+4+8+16 s, so a short provider overload spike does not fail a run
+_WAIT = wait_exponential_jitter(initial=2, max=16)  # tests replace with wait_none()
 _RETRY_IN = re.compile(r"retry in ([\d.]+)s", re.IGNORECASE)
 
 
@@ -113,7 +114,7 @@ class LLMClient:
         t0 = time.monotonic()
         try:
             async for attempt in AsyncRetrying(
-                stop=stop_after_attempt(3), wait=_wait, retry=retry_if_exception(_transient),
+                stop=stop_after_attempt(ATTEMPTS), wait=_wait, retry=retry_if_exception(_transient),
                 reraise=True,
             ):
                 with attempt:

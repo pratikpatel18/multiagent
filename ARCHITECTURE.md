@@ -136,7 +136,7 @@ Web content is time-sensitive, so it never pollutes the persistent index. **Chun
 
 | Failure | Response |
 |---|---|
-| LLM 429/5xx/timeout | Retry ×3 with backoff + jitter, then fail the node |
+| LLM 429/5xx/timeout | Retry ×5 with backoff + jitter (about 30 s), then fail the node |
 | Invalid JSON/schema | One repair call with the validation error; second failure fails the node |
 | Search provider down | Fallback provider → FAISS-only → fail only if zero chunks (`NO_SOURCES_FOUND`) |
 | Budget exceeded | Stop LLM calls; route to finalize (table in §5) |

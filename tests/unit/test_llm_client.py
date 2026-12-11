@@ -219,7 +219,12 @@ async def test_retry_waits_for_provider_hint_and_rpm_spaces_calls(gmake, monkeyp
 
 
 async def test_a_provider_outage_after_retries_becomes_llm_failure(make):
-    c, sdk, rec = make(status_err(503), status_err(503), status_err(503))
+    c, sdk, rec = make(*[status_err(503)] * lc.ATTEMPTS)
     with pytest.raises(LLMFailure):
         await c.complete(purpose="judge_evidence", system="s", prompt="p", ctx=ctx())
-    assert len(sdk.calls) == 3 and rec[-1]["success"] is False
+    assert len(sdk.calls) == lc.ATTEMPTS == 5 and rec[-1]["success"] is False
+
+
+async def test_an_overload_spike_shorter_than_the_retry_window_is_survived(make):
+    c, sdk, _ = make(status_err(503), status_err(503), status_err(503), status_err(503), Resp("hi"))  # 4 failures, then ok
+    assert (await c.complete(purpose="synthesize", system="s", prompt="p", ctx=ctx())).text == "hi" and len(sdk.calls) == 5
