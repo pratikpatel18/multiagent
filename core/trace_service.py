@@ -13,14 +13,15 @@ def create_run(
     config: dict[str, Any] | None = None,
     api_key_id: UUID | None = None,
     idempotency_key: str | None = None,
+    max_iterations: int = 3,
 ) -> UUID:
     row = conn.execute(
         text(
-            "INSERT INTO research_runs (query, report_type, config, api_key_id, idempotency_key) "
-            "VALUES (:q, CAST(:rt AS report_type), CAST(:cfg AS jsonb), :k, :ik) RETURNING id"
+            "INSERT INTO research_runs (query, report_type, config, api_key_id, idempotency_key, max_iterations) "
+            "VALUES (:q, CAST(:rt AS report_type), CAST(:cfg AS jsonb), :k, :ik, :mi) RETURNING id"
         ),
         {"q": query, "rt": report_type, "cfg": json.dumps(config or {}), "k": api_key_id,
-         "ik": idempotency_key},
+         "ik": idempotency_key, "mi": max_iterations},
     ).one()
     return row[0]
 
@@ -221,3 +222,31 @@ def insert_report(conn: Connection, run_id: str, revision_id: str, title: str, c
              "VALUES (:r, :rev, :t, CAST(:c AS jsonb), :m, :s, CAST(:o AS run_outcome))"),
         {"r": run_id, "rev": revision_id, "t": title, "c": json.dumps(content), "m": markdown,
          "s": score, "o": outcome})
+
+
+def set_run_totals(conn: Connection, run_id: str, iterations_used: int, final_score: float | None,
+                   passed: bool | None, warnings: list[dict[str, Any]]) -> None:
+    """Totals are summed from the llm_calls ledger, so the two can never disagree."""
+    conn.execute(text(
+        "UPDATE research_runs SET iterations_used = :it, final_score = :sc, passed_critique = :p, "
+        "warnings = CAST(:w AS jsonb), "
+        "total_input_tokens = (SELECT coalesce(sum(prompt_tokens), 0) FROM llm_calls WHERE run_id = :id), "
+        "total_output_tokens = (SELECT coalesce(sum(completion_tokens), 0) FROM llm_calls WHERE run_id = :id), "
+        "total_cost_usd = (SELECT coalesce(sum(cost_usd), 0) FROM llm_calls WHERE run_id = :id), "
+        "duration_ms = (extract(epoch FROM now() - coalesce(started_at, created_at)) * 1000)::int "
+        "WHERE id = :id"),
+        {"it": iterations_used, "sc": final_score, "p": passed, "w": json.dumps(warnings), "id": run_id})
+
+
+def request_cancel(conn: Connection, run_id: str) -> bool:
+    """Flag a queued or running run; the run notices at its next check. False if it already finished."""
+    return conn.execute(text("UPDATE research_runs SET cancel_requested = TRUE WHERE id = :id "
+                             "AND status IN ('queued', 'running')"), {"id": run_id}).rowcount > 0
+
+
+def fail_orphans(conn: Connection) -> int:
+    """At startup nothing can still be running, so queued / running rows were interrupted."""
+    return conn.execute(text(
+        "UPDATE research_runs SET status = 'failed', outcome = 'failed', error_code = 'INTERRUPTED', "
+        "error_message = 'The service restarted while this run was in progress.', completed_at = now() "
+        "WHERE status IN ('queued', 'running')")).rowcount

@@ -10,7 +10,7 @@ dependencies = ["pydantic>=2.7", "pydantic-settings>=2.3", "sqlalchemy>=2.0", "p
 dev = ["pytest", "pytest-asyncio", "pytest-cov", "respx", "ruff", "mypy", "types-PyYAML", "pip-audit"]
 
 [tool.setuptools]
-packages = ["core", "schemas", "db", "tools", "agents", "graph", "scripts"]
+packages = ["core", "schemas", "db", "tools", "agents", "graph", "services", "scripts"]
 py-modules = ["config"]
 
 [tool.pytest.ini_options]

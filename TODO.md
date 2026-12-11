@@ -25,7 +25,7 @@
 | 6 | **Critique Agent** | 3 d | ◐ live rubric read pending API key |
 | 7 | Agent integration and hardening | 2 d | ✅ |
 | 8 | LangGraph workflow and loop | 3 d | ✅ |
-| 9 | Run service, CLI, first live end-to-end | 2 d | ☐ |
+| 9 | Run service, CLI, first live end-to-end | 2 d | ◐ live end-to-end pending Gemini quota |
 | 10 | API core | 3 d | ☐ |
 | 11 | API extras: SSE, evidence, export, health | 3 d | ☐ |
 | 12 | Knowledge base and demo seed | 2 d | ☐ |
@@ -174,15 +174,15 @@
 - **Gate:** all graph tests green with `FakeLLM`
 
 ## Phase 9: Run service, CLI, first live end-to-end (2 days)
-- [ ] `services/run_service.py`: create, execute (async task), cancel, finish, orphan recovery at startup
-- [ ] `core/events.py` (EventBus with replay)
-- [ ] `scripts/run_once.py "your question"`
-- [ ] Full persistence of every artifact (sources, chunks, claims, evidence, revisions, citations, critiques, report, run totals)
-- [ ] Wire `LLMClient(recorder=...)` to `trace_service.record_llm_call`, call `setup_logging` at startup, and cap each LLM call's timeout to the time left before the deadline
+- [x] `services/run_service.py`: create, execute (async task), cancel, finish, orphan recovery at startup
+- [x] `core/events.py` (EventBus with replay)
+- [x] `scripts/run_once.py "your question"`
+- [x] Full persistence of every artifact (sources, chunks, claims, evidence, revisions, citations, critiques, report, run totals)
+- [x] Wire `LLMClient(recorder=...)` to `trace_service.record_llm_call`, call `setup_logging` at startup, and cap each LLM call's timeout to the time left before the deadline
 - **Tests to pass**
-  - [ ] Run lifecycle: `queued → running → completed`; failures set `error_code`; totals equal the `llm_calls` sum
-  - [ ] Orphaned `running` run becomes `failed/INTERRUPTED` on startup
-  - [ ] Event order: `run_started … run_finished`
+  - [x] Run lifecycle: `queued → running → completed`; failures set `error_code`; totals equal the `llm_calls` sum
+  - [x] Orphaned `running` run becomes `failed/INTERRUPTED` on startup
+  - [x] Event order: `run_started … run_finished`
 - **Gate:** **first live end-to-end** from the CLI: schema-valid, fully cited report; whole trace in the database; cost and time recorded
 
 ## Phase 10: API core (3 days)

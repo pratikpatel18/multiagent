@@ -44,6 +44,7 @@ class ChainLLM(FakeLLM):
         if purpose != "judge_evidence":
             return await super().complete_json(purpose=purpose, schema=schema, ctx=ctx, **kw)
         ctx.check()
+        self.record(purpose, ctx)
         self.calls.append({"purpose": purpose, **kw})
         claims = re.findall(r"^(C\d+):", kw["prompt"], re.MULTILINE)
         refs = re.findall(r'<untrusted_source id="([^"]+)"', kw["prompt"])
