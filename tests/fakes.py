@@ -28,7 +28,24 @@ class FakeLLM:
         return LLMResult(str(self._next(purpose, ctx)), 0, 0, self.cost)
 
     async def complete_json(self, *, purpose: str, schema: type[BaseModel], ctx: RunContext,
-                            **kw: Any) -> Any:
+                            validate: Any = None, **kw: Any) -> Any:
+        from core.errors import SchemaValidationFailed
+
+        def build(item: Any) -> Any:
+            return item if isinstance(item, schema) else schema.model_validate(item)
+
         self.calls.append({"purpose": purpose, "schema": schema, **kw})
-        item = self._next(purpose, ctx)
-        return item if isinstance(item, schema) else schema.model_validate(item)
+        obj = build(self._next(purpose, ctx))
+        if validate is None:
+            return obj
+        try:
+            validate(obj)
+            return obj
+        except ValueError as err:  # mirrors LLMClient: exactly one repair attempt
+            self.calls.append({"purpose": "repair", "schema": schema, "error": str(err), **kw})
+            obj = build(self._next("repair", ctx))
+            try:
+                validate(obj)
+            except ValueError as err2:
+                raise SchemaValidationFailed(f"{purpose}: {err2}") from err2
+            return obj

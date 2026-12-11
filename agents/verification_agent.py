@@ -210,8 +210,6 @@ class VerificationAgent(BaseAgent):
                     schema=JudgeResult, ctx=self.ctx, tier="main", effort="medium",
                     max_tokens=16000, validate=complete)
             verdicts = {(v.claim_ref, v.chunk_ref): v for v in res.verdicts if (v.claim_ref, v.chunk_ref) in want}
-            verdicts.update({k: Verdict(claim_ref=k[0], chunk_ref=k[1], stance="neutral")
-                             for k in want if k not in verdicts})  # fake judges may skip pairs
             self._rationale[positions[0].ref] = res.rationale
             for p in positions:
                 self._rationale[p.ref] = res.rationale

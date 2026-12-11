@@ -18,7 +18,7 @@ def _agree(a: float, b: float) -> bool:
     return a == b or (b != 0 and abs(a - b) / abs(b) <= TOL)
 
 
-def _items(report: Report):
+def iter_items(report: Report):
     """Yield (section_key, idx, text, citations, is_cell). Statements first, then cells row by row."""
     for sec in [report.executive_summary, *report.sections]:
         idx = 0
@@ -47,7 +47,7 @@ def check_citations(
     uncited: list[dict] = []
     weak: list[dict] = []
     mismatch: list[dict] = []
-    for key, idx, text, cites, is_cell in _items(report):
+    for key, idx, text, cites, is_cell in iter_items(report):
         where = {"section_key": key, "statement_idx": idx}
         nums = numbers(text)
         if is_cell and not nums and not cites:

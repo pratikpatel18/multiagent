@@ -169,3 +169,25 @@ def insert_evidence(conn: Connection, rows: list[dict[str, Any]]) -> None:
                 "similarity, excerpt) VALUES (:claim_id, :chunk_id, "
                 "CAST(:stance AS evidence_stance), :extracted_value, :similarity, :excerpt)"
             ), rows)
+
+
+def get_claim_ids(conn: Connection, run_id: str) -> dict[str, str]:
+    rows = conn.execute(text("SELECT claim_ref, id FROM claims WHERE run_id = :r"), {"r": run_id})
+    return {r[0]: str(r[1]) for r in rows}
+
+
+def insert_revision(conn: Connection, run_id: str, revision: int, content: dict[str, Any],
+                    markdown: str, changes_made: list[dict[str, Any]]) -> str:
+    return str(conn.execute(
+        text("INSERT INTO report_revisions (run_id, revision, content, markdown, changes_made) "
+             "VALUES (:r, :n, CAST(:c AS jsonb), :m, CAST(:ch AS jsonb)) RETURNING id"),
+        {"r": run_id, "n": revision, "c": json.dumps(content), "m": markdown,
+         "ch": json.dumps(changes_made)}).scalar_one())
+
+
+def insert_report_citations(conn: Connection, rows: list[dict[str, Any]]) -> None:
+    if rows:
+        conn.execute(
+            text("INSERT INTO report_citations (revision_id, section_key, statement_idx, claim_id, "
+                 "chunk_id) VALUES (:revision_id, :section_key, :statement_idx, :claim_id, :chunk_id) "
+                 "ON CONFLICT DO NOTHING"), rows)
