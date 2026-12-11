@@ -195,3 +195,65 @@ async def test_a_run_cites_an_ingested_document_as_internal_and_keeps_the_citati
     src = (await c.get(f"/research/{rid}/sources?include_chunks=true", headers=KEY)).json()["sources"]
     assert src[0]["origin"] == "internal" and src[0]["chunks"][0]["text"].startswith("Acme raised")
     assert json.dumps((await c.get(f"/research/{rid}", headers=KEY)).json()["report"])  # the report is intact
+
+
+async def test_documents_need_a_key_and_uploads_are_rate_limited(kb):
+    _, c, faiss = kb
+    for method, url in (("get", "/documents"), ("get", "/documents/x"), ("delete", "/documents/x"),
+                        ("post", "/documents/reindex")):
+        err(await getattr(c, method)(url), 401, "UNAUTHORIZED")
+    err(await c.post("/documents", files={"file": ("a.txt", ACME.encode())}), 401, "UNAUTHORIZED")
+    for i in range(10):
+        assert (await up(c, f"n{i}.txt", f"Document number {i} talks about a unique topic {i}. ".encode() * 3)).status_code == 201
+    r = await up(c, "n11.txt", b"One upload too many for this minute, said the limiter firmly. " * 2)
+    err(r, 429, "RATE_LIMITED")
+    assert "Retry-After" in r.headers and faiss.ntotal == 10
+
+
+async def test_parallel_uploads_and_a_delete_keep_the_index_consistent(kb, engine):
+    import asyncio
+    _, c, faiss = kb
+    docs = [f"Parallel document {i} discusses subject {i} in some detail for testing. ".encode() * 4 for i in range(5)]
+    first = (await up(c, "seed.txt", ACME.encode())).json()
+    results = await asyncio.gather(*[up(c, f"p{i}.txt", d) for i, d in enumerate(docs)],
+                                   up(c, "dup-a.txt", docs[0]), up(c, "dup-b.txt", docs[0]),  # the same file twice more
+                                   c.delete(f"/documents/{first['document_id']}", headers=KEY))
+    codes = sorted(r.status_code for r in results)
+    assert codes.count(201) == 5 and codes.count(409) == 2 and codes.count(200) == 1, codes
+    assert faiss.ntotal == counts(engine)
+    with engine.connect() as conn:
+        ids = [r[0] for r in conn.execute(text("SELECT faiss_id FROM source_chunks WHERE run_id IS NULL ORDER BY faiss_id"))]
+    assert ids == list(range(len(ids)))  # no gaps, no duplicates after the interleaved writes
+    assert (await c.get("/health")).json()["status"] == "ok"
+
+
+async def test_an_encrypted_pdf_is_rejected_not_crashed(kb):
+    from pypdf import PdfReader, PdfWriter
+    _, c, _ = kb
+    w = PdfWriter(clone_from=PdfReader(io.BytesIO(PDF)))
+    w.encrypt("secret")
+    buf = io.BytesIO()
+    w.write(buf)
+    e = err(await up(c, "locked.pdf", buf.getvalue()), 415, "UNSUPPORTED_MEDIA_TYPE")
+    assert "locked.pdf" not in e["message"] and "Traceback" not in e["message"]
+
+
+def test_the_ingest_cli_adds_skips_and_reports(engine, tmp_path, monkeypatch, capsys):
+    from scripts import ingest_documents as cli
+    s = Settings(_env_file=None, faiss_index_path=str(tmp_path / "cli.index"))
+    monkeypatch.setattr(cli, "get_settings", lambda: s)
+    monkeypatch.setattr(cli, "get_engine", lambda: engine)
+    good, same, bad = tmp_path / "acme.txt", tmp_path / "acme-copy.txt", tmp_path / "tool.exe"
+    good.write_bytes(ACME.encode())
+    same.write_bytes(ACME.encode())
+    bad.write_bytes(b"MZ")
+    assert cli.main([str(good), str(same), str(bad), "--type", "policy"]) == 0
+    out = capsys.readouterr().out
+    assert "ok    acme.txt" in out and "skip  acme-copy.txt: this document has already been ingested" in out
+    assert "skip  tool.exe" in out and "not supported" in out
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT doc_type FROM documents")).scalar_one() == "policy"
+    assert cli.main([str(bad), str(tmp_path / "missing.txt")]) == 1  # nothing could be ingested
+    assert "skip  missing.txt" in capsys.readouterr().out
+    with engine.begin() as conn:
+        conn.execute(text("DELETE FROM documents"))

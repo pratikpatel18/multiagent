@@ -15,7 +15,14 @@ from pydantic import BaseModel, ValidationError
 from tenacity import AsyncRetrying, retry_if_exception, stop_after_attempt, wait_exponential_jitter
 
 from config import Settings, get_settings
-from core.errors import LLMRefusal, LLMTruncated, SchemaValidationFailed, StopRun
+from core.errors import (
+    AppError,
+    LLMFailure,
+    LLMRefusal,
+    LLMTruncated,
+    SchemaValidationFailed,
+    StopRun,
+)
 
 T = TypeVar("T", bound=BaseModel)
 Effort = Literal["low", "medium", "high"]
@@ -127,7 +134,9 @@ class LLMClient:
                 raise LLMTruncated(f"{purpose}: hit max_tokens={max_tokens}")
         except Exception as e:
             self._record(ctx, purpose, model, effort, 0, 0, 0.0, t0, False, repr(e)[:300])
-            raise
+            if isinstance(e, AppError | StopRun):
+                raise
+            raise LLMFailure(f"{purpose}: provider error {e.__class__.__name__} after retries") from e  # run code LLM_FAILURE, not INTERNAL_ERROR
         cost = t_in * p_in / 1e6 + t_out * p_out / 1e6
         ctx.spent_usd += cost
         ctx.tokens_in += t_in

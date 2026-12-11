@@ -43,3 +43,13 @@ async def test_seeding_twice_changes_nothing_and_reset_recreates_it(engine):
     assert again != first
     with engine.connect() as c:
         assert c.execute(text("SELECT count(*) FROM research_runs")).scalar_one() == 1
+
+
+async def test_the_seed_command_prints_what_it_made(engine, monkeypatch, capsys):
+    monkeypatch.setattr(seed, "get_engine", lambda: engine)
+    monkeypatch.setattr(seed, "get_settings", lambda: Settings(_env_file=None))
+    await seed.main(reset=False)
+    out = capsys.readouterr().out
+    assert "completed/passed" in out and "2 revisions" in out and "2 conflicting claims" in out
+    await seed.main(reset=True)
+    assert "demo run" in capsys.readouterr().out

@@ -81,8 +81,9 @@ async def test_hung_call_is_cut_at_the_run_deadline(make):
 
 async def test_400_not_retried(make):
     c, sdk, rec = make(status_err(400))
-    with pytest.raises(anthropic.APIStatusError):
+    with pytest.raises(LLMFailure) as ei:  # wrapped, so the run ends as LLM_FAILURE not INTERNAL_ERROR
         await c.complete(purpose="x", system="s", prompt="p", ctx=ctx())
+    assert isinstance(ei.value.__cause__, anthropic.APIStatusError)
     assert len(sdk.calls) == 1 and rec[0]["success"] is False
 
 
@@ -215,3 +216,10 @@ async def test_retry_waits_for_provider_hint_and_rpm_spaces_calls(gmake, monkeyp
     await c.complete(purpose="x", system="s", prompt="p", ctx=ctx())
     await c.complete(purpose="x", system="s", prompt="p", ctx=ctx())
     assert lc.time.monotonic() - t0 >= 0.09
+
+
+async def test_a_provider_outage_after_retries_becomes_llm_failure(make):
+    c, sdk, rec = make(status_err(503), status_err(503), status_err(503))
+    with pytest.raises(LLMFailure):
+        await c.complete(purpose="judge_evidence", system="s", prompt="p", ctx=ctx())
+    assert len(sdk.calls) == 3 and rec[-1]["success"] is False
