@@ -191,3 +191,24 @@ def insert_report_citations(conn: Connection, rows: list[dict[str, Any]]) -> Non
             text("INSERT INTO report_citations (revision_id, section_key, statement_idx, claim_id, "
                  "chunk_id) VALUES (:revision_id, :section_key, :statement_idx, :claim_id, :chunk_id) "
                  "ON CONFLICT DO NOTHING"), rows)
+
+
+def get_revision_id(conn: Connection, run_id: str, revision: int) -> str:
+    return str(conn.execute(text("SELECT id FROM report_revisions WHERE run_id = :r AND revision = :n"),
+                            {"r": run_id, "n": revision}).scalar_one())
+
+
+def insert_critique(conn: Connection, run_id: str, revision_id: str, c: dict[str, Any],
+                    threshold: float) -> None:
+    sc = c["scores"]
+    conn.execute(text(
+        "INSERT INTO critiques (run_id, revision_id, iteration, score_factual_grounding, "
+        "score_completeness, score_source_coverage, score_confidence_calibration, score_clarity, "
+        "overall_score, pass_threshold, hard_gate_failures, passed, feedback, citation_check) VALUES "
+        "(:r, :rev, :it, :a, :b, :c, :d, :e, :o, :th, CAST(:g AS jsonb), :p, CAST(:f AS jsonb), "
+        "CAST(:cc AS jsonb))"),
+        {"r": run_id, "rev": revision_id, "it": c["iteration"], "a": sc["factual_grounding"],
+         "b": sc["completeness"], "c": sc["source_coverage"], "d": sc["confidence_calibration"],
+         "e": sc["clarity"], "o": c["overall_score"], "th": threshold,
+         "g": json.dumps(c["hard_gate_failures"]), "p": c["passed"], "f": json.dumps(c["feedback"]),
+         "cc": json.dumps(c["citation_check"])})

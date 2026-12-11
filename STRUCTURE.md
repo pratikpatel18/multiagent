@@ -12,7 +12,9 @@ multiagent/
 │   ├── verification_rules.py    # pure functions: decide_status, confidence, numbers_agree, is_contradiction
 │   ├── verification_agent.py    # extract, cluster, judge, persist
 │   ├── synthesis_agent.py
-│   └── critique_agent.py        # + hard_gates()
+│   ├── report_templates.py      # section sets per report type (Synthesis + HG4)
+│   ├── hard_gates.py            # HG1-HG6, structure_errors, weighted overall score (pure code)
+│   └── critique_agent.py        # gates + citation check + LLM rubric -> critiques row
 ├── graph/
 │   ├── state.py                 # ResearchState (TypedDict)
 │   └── workflow.py              # build_graph, next_or_stop, route_after_critique, finalize_node

@@ -22,7 +22,7 @@
 | 3 | BaseAgent + **Retrieval Agent** | 3 d | ◐ live LLM decomposition pending API credit |
 | 4 | **Verification Agent** | 5 d | ◐ live 10-claim read pending API credit |
 | 5 | **Synthesis Agent** | 3 d | ◐ live draft read pending API credit |
-| 6 | **Critique Agent** | 3 d | ☐ |
+| 6 | **Critique Agent** | 3 d | ◐ live rubric read pending API key |
 | 7 | Agent integration and hardening | 2 d | ☐ |
 | 8 | LangGraph workflow and loop | 3 d | ☐ |
 | 9 | Run service, CLI, first live end-to-end | 2 d | ☐ |
@@ -133,19 +133,19 @@
 - **Gate:** all tests green; a live draft read end to end; every citation resolves to a real chunk
 
 ## Phase 6: Critique Agent (3 days)
-- [ ] `prompts/critique.md` (v1.0): rationale before scores, effort high
-- [ ] Deterministic pre-checks via `citation_checker` + `hard_gates()` (HG1–HG6)
-- [ ] LLM rubric with weights 0.35 / 0.25 / 0.20 / 0.10 / 0.10; overall score; pass rule
-- [ ] Feedback generator: `section_key`, `severity`, concrete `instruction`; deterministic findings auto-converted
-- [ ] Persist `critiques`
+- [x] `prompts/critique.md` (v1.0): rationale before scores, effort high
+- [x] Deterministic pre-checks via `citation_checker` + `hard_gates()` (HG1–HG6)
+- [x] LLM rubric with weights 0.35 / 0.25 / 0.20 / 0.10 / 0.10; overall score; pass rule
+- [x] Feedback generator: `section_key`, `severity`, concrete `instruction`; deterministic findings auto-converted
+- [x] Persist `critiques`
 - **Tests to pass** (`test_critique_agent.py`, `test_hard_gates.py`)
-  - [ ] HG1 triggers on an uncited sentence; HG2 on `[S99-C1]`; HG3 on a hidden conflict; HG4 on a missing required section or a long summary; HG5 on unsupported-claim leakage; HG6 on a real citation that does not support the text; each clears independently
-  - [ ] A high LLM score **cannot** override a failed gate (`passed=False`)
-  - [ ] Score at threshold with no gates → `passed=True`
-  - [ ] Overall score equals the weighted sum of dimension scores
-  - [ ] Feedback validates; vague feedback rejected and regenerated; deterministic findings appear as feedback items
-  - [ ] Judge JSON repair works; request carries `effort` and no `temperature`
-  - [ ] Critique row persisted with gate list and feedback
+  - [x] HG1 triggers on an uncited sentence; HG2 on `[S99-C1]`; HG3 on a hidden conflict; HG4 on a missing required section or a long summary; HG5 on unsupported-claim leakage; HG6 on a real citation that does not support the text; each clears independently
+  - [x] A high LLM score **cannot** override a failed gate (`passed=False`)
+  - [x] Score at threshold with no gates → `passed=True`
+  - [x] Overall score equals the weighted sum of dimension scores
+  - [x] Feedback validates; vague feedback rejected and regenerated; deterministic findings appear as feedback items
+  - [x] Judge JSON repair works; request carries `effort` and no `temperature`
+  - [x] Critique row persisted with gate list and feedback
 - **Gate:** all tests green; critique of a deliberately broken draft (remove two citations) fails with correct gates and useful feedback
 
 ## Phase 7: Agent integration and hardening (2 days)

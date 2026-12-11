@@ -31,7 +31,7 @@ from tools.report_render import to_markdown
 
 # shortcut: a small phrase list, not a real injection classifier; the data/instruction split in
 # the prompt is the main defence.
-_INJECTION = re.compile(
+INJECTION = re.compile(
     r"ignore (all |any |the )?(previous|prior|above) instructions|disregard .{0,40}instructions"
     r"|you are now|system prompt|reveal your", re.IGNORECASE)
 _CURRENCIES = {"usd", "eur", "gbp", "inr"}
@@ -87,7 +87,7 @@ class SynthesisAgent(BaseAgent):
         for c in state["claims"]:
             if c["status"] == "unsupported":
                 continue  # the writer never sees unsupported claims
-            if _INJECTION.search(c["text"]) or _INJECTION.search(c["subject"]):
+            if INJECTION.search(c["text"]) or INJECTION.search(c["subject"]):
                 warn.append({"code": "claim_filtered", "detail": f"{c['claim_ref']} looked like an instruction"})
                 continue
             claims.append(c)
