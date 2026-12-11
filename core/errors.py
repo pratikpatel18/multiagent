@@ -35,5 +35,9 @@ class SearchUnavailable(AppError):
     code = "SEARCH_UNAVAILABLE"
 
 
+class InsufficientEvidence(AppError):
+    code = "INSUFFICIENT_EVIDENCE"
+
+
 class NoSourcesFound(AppError):
     code = "NO_SOURCES_FOUND"

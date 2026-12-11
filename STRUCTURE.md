@@ -9,7 +9,8 @@ multiagent/
 ├── agents/                      # one class per agent; each ≲ 300 LOC
 │   ├── base.py                  # BaseAgent: tracing, cancel check, events, cost accounting
 │   ├── retrieval_agent.py
-│   ├── verification_agent.py    # + pure functions: decide_status, confidence, numbers_agree
+│   ├── verification_rules.py    # pure functions: decide_status, confidence, numbers_agree, is_contradiction
+│   ├── verification_agent.py    # extract, cluster, judge, persist
 │   ├── synthesis_agent.py
 │   └── critique_agent.py        # + hard_gates()
 ├── graph/

@@ -82,3 +82,37 @@ def new_run(engine):
 @pytest.fixture
 def run_id(new_run):
     return new_run()
+
+
+@pytest.fixture
+def seed_chunks(engine):
+    """Insert sources + chunks for a run and return them in the shape of state['chunks']."""
+    import uuid
+
+    from schemas.retrieval_schema import RetrievedChunk
+
+    def seed(run_id: str, specs: list[dict]) -> list[dict]:
+        out, src_ids = [], {}
+        with engine.begin() as c:
+            for s in specs:
+                sref = s["ref"].split("-")[0]
+                if sref not in src_ids:
+                    src_ids[sref] = str(uuid.uuid4())
+                    c.execute(text(
+                        "INSERT INTO sources (id, run_id, source_ref, origin, url, title, domain, "
+                        "publisher_group, content_hash) VALUES (:i, :r, :s, 'web', :u, 'T', :d, :g, :h)"),
+                        {"i": src_ids[sref], "r": run_id, "s": sref, "u": f"https://{s['domain']}/x",
+                         "d": s["domain"], "g": s.get("group", s["domain"]), "h": f"h-{sref}"})
+                cid = str(uuid.uuid4())
+                c.execute(text(
+                    "INSERT INTO source_chunks (id, run_id, source_id, chunk_ref, chunk_index, text, "
+                    "token_count) VALUES (:i, :r, :s, :ref, 0, :t, 20)"),
+                    {"i": cid, "r": run_id, "s": src_ids[sref], "ref": s["ref"], "t": s["text"]})
+                out.append(RetrievedChunk(
+                    chunk_ref=s["ref"], source_ref=sref, chunk_id=cid, source_id=src_ids[sref],
+                    text=s["text"], origin="web", url=f"https://{s['domain']}/x", title="T",
+                    domain=s["domain"], publisher_group=s.get("group", s["domain"]),
+                    reliability=s.get("reliability", 0.6), retrieval_score=0.7, sub_query_index=0,
+                    duplicate_of=s.get("dup")).model_dump(mode="json"))
+        return out
+    return seed

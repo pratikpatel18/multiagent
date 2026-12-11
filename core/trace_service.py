@@ -147,3 +147,25 @@ def get_internal_chunks(conn: Connection, faiss_ids: list[int]) -> list[dict[str
         {"ids": faiss_ids},
     ).mappings().all()
     return [dict(r) for r in rows]
+
+
+def insert_claims(conn: Connection, rows: list[dict[str, Any]]) -> None:
+    if rows:
+        conn.execute(
+            text(
+                "INSERT INTO claims (id, run_id, claim_ref, text, subject, value, unit, time_period, "
+                "sub_query_index, status, confidence, independent_source_count, conflict_group_id, "
+                "rationale) VALUES (:id, :run_id, :claim_ref, :text, :subject, :value, :unit, "
+                ":time_period, :sub_query_index, CAST(:status AS claim_status), :confidence, "
+                ":independent_source_count, :conflict_group_id, :rationale)"
+            ), rows)
+
+
+def insert_evidence(conn: Connection, rows: list[dict[str, Any]]) -> None:
+    if rows:
+        conn.execute(
+            text(
+                "INSERT INTO claim_evidence (claim_id, chunk_id, stance, extracted_value, "
+                "similarity, excerpt) VALUES (:claim_id, :chunk_id, "
+                "CAST(:stance AS evidence_stance), :extracted_value, :similarity, :excerpt)"
+            ), rows)

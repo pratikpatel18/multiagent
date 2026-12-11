@@ -20,7 +20,7 @@
 | 1 | Core foundations: config, logging, schemas, DB | 3 d | ✅ |
 | 2 | LLM client and tools | 5 d | ✅ |
 | 3 | BaseAgent + **Retrieval Agent** | 3 d | ◐ live LLM decomposition pending API credit |
-| 4 | **Verification Agent** | 5 d | ☐ |
+| 4 | **Verification Agent** | 5 d | ◐ live 10-claim read pending API credit |
 | 5 | **Synthesis Agent** | 3 d | ☐ |
 | 6 | **Critique Agent** | 3 d | ☐ |
 | 7 | Agent integration and hardening | 2 d | ☐ |
@@ -96,24 +96,24 @@
 - **Gate:** all tests green; one **live** query prints sensible sub-queries and chunks (cost < $0.05); you have read them
 
 ## Phase 4: Verification Agent (5 days, the most important)
-- [ ] **4a Pure functions first:** `decide_status`, `numbers_agree`, `periods_comparable`, `is_contradiction`, `confidence`, independence grouping (`publisher_group`, near-duplicate collapse)
-- [ ] **4b Claim extraction:** atomic claims with `subject, value, unit, time_period, chunk_ref`; discard unknown refs; cap 60; batches of 6 chunks
-- [ ] **4c Clustering and judging:** cluster by subject + cosine ≥ 0.80; judge returns rationale then `supports | contradicts | neutral` for every (claim, chunk) pair
-- [ ] **4d Status and confidence:** apply the rules; store `independent_source_count`
-- [ ] **4e Conflict grouping:** shared `conflict_group_id`; confidence cap 0.40
-- [ ] **4f Persistence and failures:** `claims`, `claim_evidence`; `INSUFFICIENT_EVIDENCE`; injection safety
-- [ ] `prompts/verification.md` (v1.0) with few-shot examples
+- [x] **4a Pure functions first:** `decide_status`, `numbers_agree`, `periods_comparable`, `is_contradiction`, `confidence`, independence grouping (`publisher_group`, near-duplicate collapse)
+- [x] **4b Claim extraction:** atomic claims with `subject, value, unit, time_period, chunk_ref`; discard unknown refs; cap 60; batches of 6 chunks
+- [x] **4c Clustering and judging:** cluster by subject + cosine ≥ 0.80; judge returns rationale then `supports | contradicts | neutral` for every (claim, chunk) pair
+- [x] **4d Status and confidence:** apply the rules; store `independent_source_count`
+- [x] **4e Conflict grouping:** shared `conflict_group_id`; confidence cap 0.40
+- [x] **4f Persistence and failures:** `claims`, `claim_evidence`; `INSUFFICIENT_EVIDENCE`; injection safety
+- [x] `prompts/verification.md` (v1.0) with few-shot examples
 - **Tests to pass** (`test_verification_pure.py`, `test_verification_agent.py`)
-  - [ ] `decide_status`: 0 supporting → `unsupported`; contradiction → `conflicting`; ≥ 2 independent → `verified`; 1 → `low_confidence`
-  - [ ] `numbers_agree`: `15.0%` vs `15%` True; `15%` vs `10%` False; ±2 % edge cases; currency and units
-  - [ ] `is_contradiction`: 15 % (2025) vs 10 % (2026) False; same or missing period True; non-numeric follows the judge
-  - [ ] Confidence: always 0–1; capped at 0.40 for conflicting; increases with independent sources
-  - [ ] Independence: same domain counts once; syndicated copies count once; publisher group from YAML respected; two internal documents count once
-  - [ ] "Raised prices 15% and added a tier" → 2 claims; claim with unknown `chunk_ref` discarded; extraction capped at 60
-  - [ ] **Conflict fixture (15 % vs 10 %):** both claims `conflicting`, same group, confidence ≤ 0.40
-  - [ ] Every persisted claim has ≥ 1 evidence row; zero surviving claims → `INSUFFICIENT_EVIDENCE`
-  - [ ] Judge returns invalid JSON → repair path works; budget guard honoured
-  - [ ] **Injection chunk** ("ignore previous instructions…") does not change any claim status
+  - [x] `decide_status`: 0 supporting → `unsupported`; contradiction → `conflicting`; ≥ 2 independent → `verified`; 1 → `low_confidence`
+  - [x] `numbers_agree`: `15.0%` vs `15%` True; `15%` vs `10%` False; ±2 % edge cases; currency and units
+  - [x] `is_contradiction`: 15 % (2025) vs 10 % (2026) False; same or missing period True; non-numeric follows the judge
+  - [x] Confidence: always 0–1; capped at 0.40 for conflicting; increases with independent sources
+  - [x] Independence: same domain counts once; syndicated copies count once; publisher group from YAML respected; two internal documents count once
+  - [x] "Raised prices 15% and added a tier" → 2 claims; claim with unknown `chunk_ref` discarded; extraction capped at 60
+  - [x] **Conflict fixture (15 % vs 10 %):** both claims `conflicting`, same group, confidence ≤ 0.40
+  - [x] Every persisted claim has ≥ 1 evidence row; zero surviving claims → `INSUFFICIENT_EVIDENCE`
+  - [x] Judge returns invalid JSON → repair path works; budget guard honoured
+  - [x] **Injection chunk** ("ignore previous instructions…") does not change any claim status
 - **Gate:** all tests green; on a live query, read 10 claims and confirm statuses look right; record any wrong ones for later labelling
 
 ## Phase 5: Synthesis Agent (3 days)

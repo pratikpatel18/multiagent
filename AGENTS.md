@@ -204,6 +204,7 @@ class Evidence(BaseModel):
 
 class Claim(BaseModel):
     claim_ref: str; text: str; subject: str
+    value: Optional[str] = None; unit: Optional[str] = None; time_period: Optional[str] = None
     status: Literal["verified", "low_confidence", "conflicting", "unsupported"]
     confidence: float = Field(ge=0, le=1); independent_source_count: int = Field(ge=0)
     evidence: list[Evidence] = []; conflict_group_id: Optional[str] = None; rationale: str = ""

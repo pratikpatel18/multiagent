@@ -14,6 +14,9 @@ class Claim(BaseModel):
     claim_ref: str
     text: str
     subject: str
+    value: str | None = None  # extracted number or fact, as written in the source
+    unit: str | None = None
+    time_period: str | None = None
     status: Literal["verified", "low_confidence", "conflicting", "unsupported"]
     confidence: float = Field(ge=0, le=1)
     independent_source_count: int = Field(ge=0)

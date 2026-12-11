@@ -104,3 +104,15 @@ class BaseAgent:
 
     def _emit(self, type_: str, data: dict[str, Any]) -> None:
         self.bus.publish(str(self.ctx.run_id), type_, data)
+
+
+async def gather_all(*coros: Any) -> list[Any]:
+    """gather that cancels the siblings when one fails (e.g. StopRun), so no stray LLM calls."""
+    import asyncio
+    tasks = [asyncio.ensure_future(c) for c in coros]
+    try:
+        return list(await asyncio.gather(*tasks))
+    except BaseException:
+        for t in tasks:
+            t.cancel()
+        raise
