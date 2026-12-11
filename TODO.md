@@ -26,7 +26,7 @@
 | 7 | Agent integration and hardening | 2 d | ✅ |
 | 8 | LangGraph workflow and loop | 3 d | ✅ |
 | 9 | Run service, CLI, first live end-to-end | 2 d | ◐ live end-to-end pending Gemini quota |
-| 10 | API core | 3 d | ☐ |
+| 10 | API core | 3 d | ◐ live curl example pending Gemini quota |
 | 11 | API extras: SSE, evidence, export, health | 3 d | ☐ |
 | 12 | Knowledge base and demo seed | 2 d | ☐ |
 | 13 | Streamlit dashboard | 4 d | ☐ |
@@ -186,16 +186,16 @@
 - **Gate:** **first live end-to-end** from the CLI: schema-valid, fully cited report; whole trace in the database; cost and time recorded
 
 ## Phase 10: API core (3 days)
-- [ ] `api/main.py` (app factory, lifespan loads model + FAISS, CORS, error handlers, request-ID)
-- [ ] `api/deps.py`: API-key auth (hashed), rate limit, idempotency, DB session
-- [ ] Endpoints: `POST /research`, `GET /research`, `GET /research/{id}`, `GET /health`
+- [x] `api/main.py` (app factory, lifespan loads model + FAISS, CORS, error handlers, request-ID)
+- [x] `api/deps.py`: API-key auth (hashed), rate limit, idempotency, DB session
+- [x] Endpoints: `POST /research`, `GET /research`, `GET /research/{id}`, `GET /health`
 - **Tests to pass** (`tests/integration/test_api_core.py`)
-  - [ ] Missing, wrong and revoked key → 401
-  - [ ] 202 within 500 ms with `run_id` and links; 422 for a 3-character query
-  - [ ] 11th POST in a minute → 429 with `Retry-After`; concurrency cap → `TOO_MANY_RUNS`
-  - [ ] Same `Idempotency-Key` returns the same `run_id`; after 24 h it starts a new run
-  - [ ] Running vs completed vs failed response shapes match [API.md](API.md)
-  - [ ] Error envelope shape on every error; no stack traces
+  - [x] Missing, wrong and revoked key → 401
+  - [x] 202 within 500 ms with `run_id` and links; 422 for a 3-character query
+  - [x] 11th POST in a minute → 429 with `Retry-After`; concurrency cap → `TOO_MANY_RUNS`
+  - [x] Same `Idempotency-Key` returns the same `run_id`; after 24 h it starts a new run
+  - [x] Running vs completed vs failed response shapes match [API.md](API.md)
+  - [x] Error envelope shape on every error; no stack traces
 - **Gate:** all API core tests green; curl/PowerShell example from [API.md](API.md) works against a live run
 
 ## Phase 11: API extras (3 days)

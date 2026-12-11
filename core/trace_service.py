@@ -14,14 +14,15 @@ def create_run(
     api_key_id: UUID | None = None,
     idempotency_key: str | None = None,
     max_iterations: int = 3,
+    metadata: dict[str, Any] | None = None,
 ) -> UUID:
     row = conn.execute(
         text(
-            "INSERT INTO research_runs (query, report_type, config, api_key_id, idempotency_key, max_iterations) "
-            "VALUES (:q, CAST(:rt AS report_type), CAST(:cfg AS jsonb), :k, :ik, :mi) RETURNING id"
+            "INSERT INTO research_runs (query, report_type, config, api_key_id, idempotency_key, max_iterations, metadata) "
+            "VALUES (:q, CAST(:rt AS report_type), CAST(:cfg AS jsonb), :k, :ik, :mi, CAST(:md AS jsonb)) RETURNING id"
         ),
         {"q": query, "rt": report_type, "cfg": json.dumps(config or {}), "k": api_key_id,
-         "ik": idempotency_key, "mi": max_iterations},
+         "ik": idempotency_key, "mi": max_iterations, "md": json.dumps(metadata or {})},
     ).one()
     return row[0]
 
@@ -250,3 +251,70 @@ def fail_orphans(conn: Connection) -> int:
         "UPDATE research_runs SET status = 'failed', outcome = 'failed', error_code = 'INTERRUPTED', "
         "error_message = 'The service restarted while this run was in progress.', completed_at = now() "
         "WHERE status IN ('queued', 'running')")).rowcount
+
+
+# --- read side for the API ----------------------------------------------------------------------
+_SORTS = {"created_at": "created_at", "duration_ms": "duration_ms", "final_score": "final_score"}
+
+
+def find_idempotent_run(conn: Connection, api_key_id: str, key: str) -> dict[str, Any] | None:
+    """The run this key already started. A key older than 24 h is released first, so it can be reused."""
+    conn.execute(text("UPDATE research_runs SET idempotency_key = NULL WHERE api_key_id = :k AND "
+                      "idempotency_key = :ik AND created_at < now() - interval '24 hours'"),
+                 {"k": api_key_id, "ik": key})
+    row = conn.execute(text("SELECT * FROM research_runs WHERE api_key_id = :k AND idempotency_key = :ik"),
+                       {"k": api_key_id, "ik": key}).mappings().first()
+    return dict(row) if row else None
+
+
+def count_active_runs(conn: Connection) -> int:
+    return int(conn.execute(text("SELECT count(*) FROM research_runs WHERE status IN ('queued', 'running')")).scalar_one())
+
+
+def list_runs(conn: Connection, filters: dict[str, Any], sort: str, limit: int, offset: int
+              ) -> tuple[int, list[dict[str, Any]]]:
+    where, params = [], {"limit": limit, "offset": offset}
+    for col in ("status", "outcome", "report_type"):
+        if filters.get(col):
+            where.append(f"{col} = CAST(:{col} AS {'run_status' if col == 'status' else 'run_outcome' if col == 'outcome' else 'report_type'})")
+            params[col] = filters[col]
+    if filters.get("q"):
+        where.append("position(lower(:q) in lower(query)) > 0")
+        params["q"] = filters["q"]
+    if filters.get("created_after"):
+        where.append("created_at >= :created_after")
+        params["created_after"] = filters["created_after"]
+    if filters.get("created_before"):
+        where.append("created_at <= :created_before")
+        params["created_before"] = filters["created_before"]
+    clause = ("WHERE " + " AND ".join(where)) if where else ""
+    col = _SORTS[sort.lstrip("-")]  # KeyError is impossible: the router validates the name
+    order = f"{col} {'DESC' if sort.startswith('-') else 'ASC'} NULLS LAST, created_at DESC"
+    total = int(conn.execute(text(f"SELECT count(*) FROM research_runs {clause}"), params).scalar_one())
+    rows = conn.execute(text(f"SELECT * FROM research_runs {clause} ORDER BY {order} LIMIT :limit OFFSET :offset"),
+                        params).mappings().all()
+    return total, [dict(r) for r in rows]
+
+
+def run_progress(conn: Connection, run_id: str) -> dict[str, Any]:
+    cur = conn.execute(text("SELECT agent, iteration FROM agent_traces WHERE run_id = :r "
+                            "ORDER BY step_index DESC LIMIT 1"), {"r": run_id}).first()
+    done = conn.execute(text("SELECT count(*) FROM agent_traces WHERE run_id = :r AND status <> 'running'"),
+                        {"r": run_id}).scalar_one()
+    return {"current_agent": cur[0] if cur else None, "iteration": cur[1] if cur else 0, "steps_completed": int(done)}
+
+
+def run_metrics(conn: Connection, run_id: str) -> dict[str, Any]:
+    rows = conn.execute(text("SELECT status::text, count(*) FROM claims WHERE run_id = :r GROUP BY status"),
+                        {"r": run_id}).all()
+    claims = {str(k): int(v) for k, v in rows}
+    cited = conn.execute(text(
+        "SELECT count(DISTINCT s.domain) FROM reports rp JOIN report_citations rc ON rc.revision_id = rp.revision_id "
+        "JOIN source_chunks sc ON sc.id = rc.chunk_id JOIN sources s ON s.id = sc.source_id WHERE rp.run_id = :r"),
+        {"r": run_id}).scalar_one()
+    return {"independent_sources_cited": int(cited), "claims": claims}
+
+
+def get_report_content(conn: Connection, run_id: str) -> dict[str, Any] | None:
+    row = conn.execute(text("SELECT content FROM reports WHERE run_id = :r"), {"r": run_id}).first()
+    return row[0] if row else None

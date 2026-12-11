@@ -111,10 +111,16 @@ class LLMClient:
             ):
                 with attempt:
                     ctx.check()  # a retry must not outlive cancel / deadline / budget
+                    cap = self.s.llm_call_timeout_seconds
                     left = (ctx.deadline - time.monotonic()) if ctx.deadline is not None else 1e9
-                    text, stop, t_in, t_out = await asyncio.wait_for(
-                        self._call(model, system, prompt, effort, max_tokens, schema),
-                        timeout=max(0.001, min(self.s.llm_call_timeout_seconds, left)))
+                    try:
+                        text, stop, t_in, t_out = await asyncio.wait_for(
+                            self._call(model, system, prompt, effort, max_tokens, schema),
+                            timeout=max(0.001, min(cap, left)))
+                    except TimeoutError:
+                        if left <= cap:  # it was the run's deadline that cut the call: no retry, no time left
+                            raise StopRun("timeout") from None
+                        raise
             if stop == "refusal":
                 raise LLMRefusal(f"{purpose}: model refused")
             if stop == "max_tokens":

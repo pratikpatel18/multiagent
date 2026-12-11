@@ -143,3 +143,12 @@ async def test_a_hung_call_is_ended_by_the_backstop_as_timeout(engine, cleanup, 
     await svc.execute(rid)
     r = run_row(engine, rid)
     assert (r["status"], r["error_code"]) == ("failed", "TIMEOUT")
+
+
+async def test_client_options_are_stored_as_chosen_and_pass_threshold_is_honoured(engine, cleanup):
+    svc = service(engine, tg.make_llm([tg.clean()], [tg.bad(0.9, [tg.THIN])]))
+    rid = new(svc, cleanup, options={"pass_threshold": 0.95, "max_iterations": 1})
+    assert run_row(engine, rid)["config"] == {"options": {"pass_threshold": 0.95, "max_iterations": 1}}
+    await svc.execute(rid)  # 0.9 is below the 0.95 the client asked for, although the server default is 0.80
+    r = run_row(engine, rid)
+    assert (r["status"], r["outcome"], r["passed_critique"]) == ("completed", "best_effort", False)

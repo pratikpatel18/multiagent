@@ -43,7 +43,8 @@ multiagent/
 │   └── export_service.py        # JSON / Markdown / DOCX
 ├── api/
 │   ├── main.py                  # app factory, lifespan, CORS, error handlers, request-ID
-│   ├── deps.py                  # auth, rate limit, idempotency, DB session
+│   ├── deps.py                  # auth, rate limit, shared objects from app.state
+│   ├── errors.py                # ApiError + handlers: one error envelope, no stack traces
 │   └── routers/                 # research.py documents.py benchmarks.py health.py
 ├── dashboard/
 │   ├── app.py                   # Streamlit entry (Research · History · Documents · Metrics)

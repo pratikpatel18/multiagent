@@ -27,11 +27,14 @@ class RunService:
         self.retrieval_kw = retrieval_kw  # search_fn, faiss ... for RetrievalAgent
         self.tasks: dict[str, asyncio.Task[None]] = {}
 
-    def create(self, query: str, report_type: str = "competitor_brief", options: dict[str, Any] | None = None) -> str:
+    def create(self, query: str, report_type: str = "competitor_brief", options: dict[str, Any] | None = None,
+               *, api_key_id: str | None = None, idempotency_key: str | None = None,
+               metadata: dict[str, Any] | None = None) -> str:
         opts = ResearchOptions(**(options or {}))
         with self.engine.begin() as c:
-            return str(ts.create_run(c, query, report_type, {"options": opts.model_dump()},
-                                     max_iterations=opts.max_iterations))
+            return str(ts.create_run(c, query, report_type, {"options": opts.model_dump(include=set(options or {}))},
+                                     api_key_id=api_key_id, idempotency_key=idempotency_key,  # type: ignore[arg-type]
+                                     max_iterations=opts.max_iterations, metadata=metadata))
 
     def start(self, run_id: str) -> asyncio.Task[None]:
         """Background execution (the API calls this and returns 202)."""
@@ -65,7 +68,7 @@ class RunService:
                 return ts.is_cancel_requested(c, run_id)
 
         timeout = self.s.run_timeout_seconds
-        ctx = RunContext(max_cost_usd=opts.get("max_cost_usd", self.s.run_max_cost_usd), run_id=run_id,
+        ctx = RunContext(max_cost_usd=min(opts.get("max_cost_usd", self.s.run_max_cost_usd), self.s.run_max_cost_usd), run_id=run_id,
                          deadline=time.monotonic() + timeout, cancel_check=cancelled)
         graph = build_graph(self.engine, self.llm_factory(record), ctx, self.bus, self.s, **self.retrieval_kw)
         self.bus.publish(run_id, "run_started", {"run_id": run_id, "query": run["query"]})

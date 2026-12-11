@@ -91,7 +91,7 @@ class CritiqueAgent(BaseAgent):
         fails = hard_gates(report, check, claims)
         det = deterministic_feedback(report, check, claims, fails)
         keys = {s.key for s in [report.executive_summary, *report.sections]} | {"confidence_notes", "general"}
-        threshold = self.s.critique_pass_threshold
+        threshold = state.get("options", {}).get("pass_threshold", self.s.critique_pass_threshold)
 
         def validate(r: RubricOut) -> None:
             for f in r.feedback:

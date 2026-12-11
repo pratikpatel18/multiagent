@@ -46,3 +46,33 @@ class RunSummary(BaseModel):
     total_cost_usd: float = 0.0
     created_at: str
     links: dict[str, str] = {}
+
+
+class RunCreated(BaseModel):
+    run_id: str
+    status: Literal["queued", "running", "completed", "failed", "cancelled"]
+    query: str
+    report_type: str
+    created_at: str
+    links: dict[str, str]
+
+
+class RunListItem(BaseModel):
+    run_id: str
+    query: str
+    report_type: str
+    status: str
+    outcome: str | None = None
+    final_score: float | None = None
+    iterations_used: int = 0
+    duration_ms: int | None = None
+    total_cost_usd: float | None = None
+    created_at: str
+    completed_at: str | None = None
+
+
+class RunList(BaseModel):
+    total: int
+    limit: int
+    offset: int
+    items: list[RunListItem]
