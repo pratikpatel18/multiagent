@@ -28,3 +28,4 @@ class ResearchState(TypedDict, total=False):
     final_revision: int
     passed: bool
     outcome: str
+    error_code: str

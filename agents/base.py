@@ -30,6 +30,7 @@ class BaseAgent:
     name = "system"  # agent_name enum value
     owned: frozenset[str] = frozenset()
     prompt_name: str | None = None
+    guard = True  # False only for finalize, which must still run after a cancel / timeout / budget stop
 
     def __init__(self, engine: Engine, llm: Any, ctx: RunContext, bus: EventBus,
                  settings: Settings):
@@ -76,7 +77,8 @@ class BaseAgent:
                                      "iteration": iteration})
         status, error, out, summary = "succeeded", None, {}, {}
         try:
-            self.ctx.check()
+            if self.guard:
+                self.ctx.check()
             out = await self.execute(state)
             extra = set(out) - self.owned - ALWAYS_ALLOWED
             if extra:

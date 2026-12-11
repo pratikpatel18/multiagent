@@ -212,3 +212,12 @@ def insert_critique(conn: Connection, run_id: str, revision_id: str, c: dict[str
          "e": sc["clarity"], "o": c["overall_score"], "th": threshold,
          "g": json.dumps(c["hard_gate_failures"]), "p": c["passed"], "f": json.dumps(c["feedback"]),
          "cc": json.dumps(c["citation_check"])})
+
+
+def insert_report(conn: Connection, run_id: str, revision_id: str, title: str, content: dict[str, Any],
+                  markdown: str, score: float | None, outcome: str) -> None:
+    conn.execute(
+        text("INSERT INTO reports (run_id, revision_id, title, content, markdown, overall_score, outcome) "
+             "VALUES (:r, :rev, :t, CAST(:c AS jsonb), :m, :s, CAST(:o AS run_outcome))"),
+        {"r": run_id, "rev": revision_id, "t": title, "c": json.dumps(content), "m": markdown,
+         "s": score, "o": outcome})

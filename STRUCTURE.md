@@ -17,7 +17,8 @@ multiagent/
 │   └── critique_agent.py        # gates + citation check + LLM rubric -> critiques row
 ├── graph/
 │   ├── state.py                 # ResearchState (TypedDict)
-│   └── workflow.py              # build_graph, next_or_stop, route_after_critique, finalize_node
+│   ├── workflow.py              # build_graph, initial_state, next_or_stop, route_after_critique
+│   └── finalize.py              # FinalizeAgent: pick_best, sanitize -> FinalReport + reports row
 ├── tools/
 │   ├── web_search.py            # Tavily + SerpAPI fallback
 │   ├── page_fetcher.py          # SSRF-safe page text for snippet-only results

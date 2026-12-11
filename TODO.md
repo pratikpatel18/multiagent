@@ -24,7 +24,7 @@
 | 5 | **Synthesis Agent** | 3 d | ◐ live draft read pending API credit |
 | 6 | **Critique Agent** | 3 d | ◐ live rubric read pending API key |
 | 7 | Agent integration and hardening | 2 d | ✅ |
-| 8 | LangGraph workflow and loop | 3 d | ☐ |
+| 8 | LangGraph workflow and loop | 3 d | ✅ |
 | 9 | Run service, CLI, first live end-to-end | 2 d | ☐ |
 | 10 | API core | 3 d | ☐ |
 | 11 | API extras: SSE, evidence, export, health | 3 d | ☐ |
@@ -158,19 +158,19 @@
 - **Gate:** all agent tests green · agent coverage ≥ 85 % · the manual chain produces a cited report with ≥ 1 verified claim and every citation resolves
 
 ## Phase 8: LangGraph workflow and loop (3 days)
-- [ ] `graph/state.py` (`ResearchState`) and `graph/workflow.py` (5 nodes; append reducers for `drafts`, `critiques`, `warnings`)
-- [ ] `next_or_stop` after the first three agents; `route_after_critique` with cap, oscillation guard and `stop_reason` exits
-- [ ] `finalize` node: best-revision selection (gates first, then score), the stop table in [ARCHITECTURE.md](ARCHITECTURE.md) §5, conversion to `FinalReport`, citation map
+- [x] `graph/state.py` (`ResearchState`) and `graph/workflow.py` (5 nodes; append reducers for `drafts`, `critiques`, `warnings`)
+- [x] `next_or_stop` after the first three agents; `route_after_critique` with cap, oscillation guard and `stop_reason` exits
+- [x] `finalize` node: best-revision selection (gates first, then score), the stop table in [ARCHITECTURE.md](ARCHITECTURE.md) §5, conversion to `FinalReport`, citation map
 - **Tests to pass** (`tests/integration/test_graph.py`)
-  - [ ] Graph compiles; node order is correct
-  - [ ] **Fail-then-pass:** scripted critique fails then passes → 2 revisions, `outcome=passed`, both drafts and critiques stored
-  - [ ] **Forced cap:** always-failing critique stops at 3 → `best_effort`, best revision chosen
-  - [ ] Oscillation guard stops when the score does not improve for 2 consecutive iterations (test with `max_iterations=5`)
-  - [ ] Budget exceeded after a draft → `BUDGET_EXCEEDED` warning with best-so-far returned; during verification → `failed`, synthesis never runs
-  - [ ] `best_effort` draft with an uncited statement → statement removed, limitation recorded, `FinalReport` valid
-  - [ ] Cancel flag → `cancelled`, partial trace kept
-  - [ ] Timeout → `best_effort` with a draft, `failed/TIMEOUT` without
-  - [ ] Best-revision rule prefers a gate-passing lower-score draft over a gate-failing higher-score one
+  - [x] Graph compiles; node order is correct
+  - [x] **Fail-then-pass:** scripted critique fails then passes → 2 revisions, `outcome=passed`, both drafts and critiques stored
+  - [x] **Forced cap:** always-failing critique stops at 3 → `best_effort`, best revision chosen
+  - [x] Oscillation guard stops when the score does not improve for 2 consecutive iterations (test with `max_iterations=5`)
+  - [x] Budget exceeded after a draft → `BUDGET_EXCEEDED` warning with best-so-far returned; during verification → `failed`, synthesis never runs
+  - [x] `best_effort` draft with an uncited statement → statement removed, limitation recorded, `FinalReport` valid
+  - [x] Cancel flag → `cancelled`, partial trace kept
+  - [x] Timeout → `best_effort` with a draft, `failed/TIMEOUT` without
+  - [x] Best-revision rule prefers a gate-passing lower-score draft over a gate-failing higher-score one
 - **Gate:** all graph tests green with `FakeLLM`
 
 ## Phase 9: Run service, CLI, first live end-to-end (2 days)
