@@ -1,14 +1,5 @@
-# Local dev Postgres, published on loopback only. Schema loads on first start of an empty volume.
+# Overlay for local development: also publishes Postgres on loopback so the app can run outside Docker.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres
 services:
   postgres:
-    image: postgres:16
-    environment:
-      POSTGRES_DB: research
-      POSTGRES_USER: research
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
     ports: ["127.0.0.1:5432:5432"]
-    volumes:
-      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - pgdata:/var/lib/postgresql/data
-volumes:
-  pgdata:

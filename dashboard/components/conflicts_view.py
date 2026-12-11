@@ -25,7 +25,7 @@ def render_conflicts(notes: dict[str, Any], lookup: dict[str, dict[str, Any]]) -
 def render_claims(claims: list[dict[str, Any]]) -> None:
     st.dataframe([{"": STATUS_ICON.get(c["status"], ""), "claim": c["claim_ref"], "status": c["status"],
                    "confidence": round(c["confidence"], 2), "independent sources": c["independent_source_count"],
-                   "text": c["text"]} for c in claims], use_container_width=True, hide_index=True)
+                   "text": c["text"]} for c in claims], width="stretch", hide_index=True)
 
 
 def render_labelling(client: Any, run_id: str, claims: list[dict[str, Any]]) -> None:

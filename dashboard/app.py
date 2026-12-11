@@ -105,7 +105,7 @@ def show_run(c: ApiClient, rid: str) -> None:
         rows = score_rows(revs)
         if rows:
             st.line_chart(rows, x="revision", y="score")
-            st.dataframe(rows, use_container_width=True, hide_index=True)
+            st.dataframe(rows, width="stretch", hide_index=True)
             threshold = (run.get("config") or {}).get("pass_threshold")
             if threshold:
                 st.caption(f"Pass threshold {threshold}")

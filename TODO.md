@@ -30,7 +30,7 @@
 | 11 | API extras: SSE, evidence, export, health | 3 d | ✅ |
 | 12 | Knowledge base and demo seed | 2 d | ✅ |
 | 13 | Streamlit dashboard | 4 d | ◐ |
-| 14 | Docker Compose and deployment | 2 d | ☐ |
+| 14 | Docker Compose and deployment | 2 d | ✅ gate passed; live run reached Gemini, then hit the free-tier daily limit |
 | 15 | Quality: coverage, lint, CI | 2 d | ☐ |
 | 16 | Security hardening | 2 d | ☐ |
 | 17 | Benchmark and evaluation | 5 d | ☐ |
@@ -232,9 +232,9 @@
 - **Gate:** the 3-minute demo script in [FEATURES.md](FEATURES.md) §M runs end to end from the UI
 
 ## Phase 14: Docker Compose and deployment (2 days)
-- [ ] `docker/api.Dockerfile`, `docker/dashboard.Dockerfile` (non-root, pinned base)
-- [ ] `docker-compose.yml` and `docker-compose.dev.yml` with healthchecks, named volumes, no published Postgres port
-- [ ] Clean-machine test following [DEPLOYMENT.md](DEPLOYMENT.md); backup/restore dry run
+- [x] `docker/api.Dockerfile`, `docker/dashboard.Dockerfile` (non-root, pinned base)
+- [x] `docker-compose.yml` and `docker-compose.dev.yml` with healthchecks, named volumes, no published Postgres port
+- [x] Backup/restore dry run (dump, wipe, restore: identical counts) · ◐ clean-machine test: done as an isolated fresh project with `down -v`, not on a second machine
 - **Gate:** `docker compose down -v && docker compose up -d --build` works; UI at :8501 submits a run; data survives `down` and `up`; the non-root user can write to the FAISS and model-cache volumes
 
 ## Phase 15: Quality, coverage and CI (2 days)

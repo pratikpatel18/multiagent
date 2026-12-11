@@ -139,8 +139,8 @@ Use **named volumes** (not Windows bind mounts) for Postgres/FAISS: faster and n
 
 ## 6. Dockerfiles (outline)
 
-**`docker/api.Dockerfile`:** `python:3.11-slim` → install deps from `pyproject.toml` → create non-root user `app` with a home directory → create `/data/faiss` and `/home/app/.cache/huggingface`, owned by `app` → `USER app` → set `HF_HOME` and pre-download the embedding model → copy source → `EXPOSE 8000` → `CMD uvicorn api.main:create_app --factory --host 0.0.0.0 --port 8000`.
-**`docker/dashboard.Dockerfile`:** `python:3.11-slim` → `pip install streamlit httpx pandas` → copy `dashboard/` → non-root → `CMD streamlit run app.py --server.port 8501 --server.address 0.0.0.0`.
+**`docker/api.Dockerfile`:** `python:3.11-slim` → install CPU-only torch, then the deps listed in `pyproject.toml` → create non-root user `app` with a home directory → create `/data/faiss` and `/home/app/.cache/huggingface`, owned by `app` → `USER app` → set `HF_HOME` and pre-download the embedding model → copy source → `EXPOSE 8000` → `CMD uvicorn api.main:create_app --factory --host 0.0.0.0 --port 8000`.
+**`docker/dashboard.Dockerfile`:** `python:3.11-slim-bookworm` → `pip install streamlit httpx` → copy `dashboard/` → non-root → `CMD streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0 --server.headless true` (headless skips the first-run email prompt that would block the container).
 Both: `.dockerignore` excludes `.env`, `.git`, `data/`, `__pycache__`, tests; pin base-image versions; create volume mount points with the right owner **before** `USER`, because new named volumes inherit it; keep scripts/Dockerfiles in **LF** line endings.
 
 ## 7. Everyday commands
@@ -167,12 +167,14 @@ Both: `.dockerignore` excludes `.env`, `.git`, `data/`, `__pycache__`, tests; pi
 | Embedding model cache | `hf_cache` | Not needed |
 
 ```powershell
-# backup
-docker compose exec -T postgres pg_dump -U research -Fc research > backup_$(Get-Date -Format yyyyMMdd).dump
+# backup: dump inside the container, then copy the file out byte-for-byte (piping a binary dump through PowerShell corrupts it)
+docker compose exec -T postgres pg_dump -U research -Fc -f /tmp/backup.dump research
+docker cp multiagent-postgres-1:/tmp/backup.dump .\backup_$(Get-Date -Format yyyyMMdd).dump
 # restore
-Get-Content backup_YYYYMMDD.dump -AsByteStream | docker compose exec -T postgres pg_restore -U research -d research --clean --if-exists
+docker cp .\backup_YYYYMMDD.dump multiagent-postgres-1:/tmp/restore.dump
+docker compose exec -T postgres pg_restore -U research -d research --clean --if-exists /tmp/restore.dump
 ```
-(Use `cmd /c "... > file"` or run inside WSL if PowerShell re-encodes the dump.) After a restore, call `POST /documents/reindex`.
+Tested in Phase 14: dump, wipe, restore gave identical row counts. After a restore, call `POST /documents/reindex`.
 
 ## 9. CI/CD (`.github/workflows/ci.yml`)
 
@@ -254,3 +256,10 @@ CI makes **no real LLM/search calls**. Optional job: build both Docker images. S
 ## 13. Production path (optional)
 
 Single VM + Compose behind **Caddy/Nginx with HTTPS**, firewall exposing only 443 · managed Postgres (RDS / Cloud SQL / Azure DB) · secrets from a manager (AWS Secrets Manager / GCP Secret Manager / Azure Key Vault) · container registry + CI deploy · queue workers (Celery + Redis) · OpenTelemetry + Grafana · scheduled `pg_dump` to object storage · real auth (OAuth/SSO). See [ARCHITECTURE.md](ARCHITECTURE.md) §14.
+
+## 10. Compose notes (as built)
+
+- `docker-compose.yml` is the full stack; `docker-compose.dev.yml` is an **overlay** that only publishes Postgres on `127.0.0.1:5432`. The app ports are bound to `127.0.0.1`; to expose them on a VM, change the mapping to `"8501:8501"` and put a reverse proxy with TLS in front.
+- The Postgres volume is `pgdata` and the image is `postgres:16`, the same as the old dev file, so existing dev data carries over.
+- `.env` is passed to the API with `env_file`; `POSTGRES_HOST` and `FAISS_INDEX_PATH` are overridden for the container. Anything you put in `.env` (including API keys) is visible inside the API container.
+- Running a second copy next to your dev stack: `docker compose -p other up -d` uses separate volumes, but you must also change the published ports.

@@ -9,7 +9,7 @@ $env:FAISS_INDEX_PATH = "$env:TEMP\kb.index"   # the default /data/faiss path on
 $env:API_BASE_URL = "http://localhost:8000"
 $env:API_KEY = $key
 
-docker compose -f docker-compose.dev.yml up -d
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres
 if ($Seed) { python -m scripts.seed_demo_data }
 
 $api = Start-Process python -ArgumentList '-m', 'uvicorn', 'api.main:create_app', '--factory', '--port', '8000' -PassThru -NoNewWindow

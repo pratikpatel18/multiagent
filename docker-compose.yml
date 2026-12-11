@@ -1,0 +1,54 @@
+# Full stack: postgres + api (:8000) + dashboard (:8501). Postgres is NOT published to the host
+# (add docker-compose.dev.yml for that). Ports are bound to this machine only.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-research}
+      POSTGRES_USER: ${POSTGRES_USER:-research}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro   # runs on first start of an empty volume
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-research} -d ${POSTGRES_DB:-research}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres        # beats POSTGRES_HOST=localhost from a local .env
+      POSTGRES_PORT: "5432"
+      FAISS_INDEX_PATH: /data/faiss/internal.index
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - faiss_data:/data/faiss
+      - hf_cache:/home/app/.cache/huggingface
+    depends_on: { postgres: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    restart: unless-stopped            # one worker only: the event bus is in-process
+
+  dashboard:
+    build: { context: ., dockerfile: docker/dashboard.Dockerfile }
+    environment:
+      API_BASE_URL: http://api:8000
+      API_KEY: ${API_KEY:?set API_KEY in .env}
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on: { api: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes: { pgdata: {}, faiss_data: {}, hf_cache: {} }
