@@ -6,7 +6,7 @@ from typing import Any, Literal, TypeVar
 
 import anthropic
 from pydantic import BaseModel, ValidationError
-from tenacity import AsyncRetrying, retry_if_exception, stop_after_attempt, wait_exponential
+from tenacity import AsyncRetrying, retry_if_exception, stop_after_attempt, wait_exponential_jitter
 
 from config import Settings, get_settings
 from core.errors import LLMRefusal, LLMTruncated, SchemaValidationFailed, StopRun
@@ -15,7 +15,7 @@ T = TypeVar("T", bound=BaseModel)
 Effort = Literal["low", "medium", "high"]
 Tier = Literal["main", "fast"]
 Recorder = Callable[[dict[str, Any]], None]
-_WAIT = wait_exponential(multiplier=1, min=1, max=8)  # tests replace with wait_none()
+_WAIT = wait_exponential_jitter(initial=1, max=8)  # tests replace with wait_none()
 
 
 @dataclass

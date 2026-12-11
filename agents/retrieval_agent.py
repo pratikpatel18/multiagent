@@ -89,6 +89,7 @@ class RetrievalAgent(BaseAgent):
         self.embed: Callable[[list[str]], np.ndarray] = embed_fn or _default_embed
         self.warn: dict[str, str] = {}
         self.snippet_only = 0
+        self.search_calls = 0
 
     def output_summary(self, out: dict[str, Any]) -> dict[str, Any]:
         chunks = out.get("chunks", [])
@@ -99,7 +100,7 @@ class RetrievalAgent(BaseAgent):
     # ------------------------------------------------------------------------------------
     async def execute(self, state: dict[str, Any]) -> dict[str, Any]:
         opts = ResearchOptions(**state.get("options", {}))
-        self.warn, self.snippet_only = {}, 0
+        self.warn, self.snippet_only, self.search_calls = {}, 0, 0
         subs = await self._decompose(state["query"], min(opts.max_subqueries, self.s.max_subqueries))
         self.progress("decomposed", {"sub_queries": subs})
 
@@ -110,6 +111,8 @@ class RetrievalAgent(BaseAgent):
         cands = self._build_candidates([c for g in gathered for c in g])
         kept = self._rank_and_trim(cands, subs, state.get("report_type", ""))
         chunks = self._persist(state["run_id"], kept, cands)
+        with self.engine.begin() as conn:
+            ts.update_retrieval_stats(conn, state["run_id"], subs, self.search_calls)
         if not chunks:
             raise NoSourcesFound("no usable sources from web search or the internal knowledge base")
         if len({c["domain"] for c in chunks}) < 2:
@@ -140,6 +143,7 @@ class RetrievalAgent(BaseAgent):
         async with sem:
             if opts.use_web_search:
                 t0 = time.monotonic()
+                self.search_calls += 1
                 try:
                     results = await self.search_fn(
                         q, max_results=WEB_RESULTS, include_domains=opts.include_domains,
@@ -299,5 +303,5 @@ class RetrievalAgent(BaseAgent):
             ts.insert_sources(conn, src_rows)
             ts.insert_chunks(conn, chunk_rows)
             ts.set_source_duplicates(conn, dup_pairs)
-        chunks.sort(key=lambda d: (int(d["source_ref"][1:]), d["chunk_ref"]))
+        chunks.sort(key=lambda d: (int(d["source_ref"][1:]), int(d["chunk_ref"].split("-C")[1])))
         return chunks

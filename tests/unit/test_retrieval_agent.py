@@ -65,6 +65,10 @@ async def test_basic_ids_unique_and_persisted_counts_match(engine, run_id):
     assert all(re.fullmatch(r"S\d+-C\d+", r) for r in refs) and len(refs) == len(set(refs))
     assert counts(engine, run_id) == (len({c["source_ref"] for c in out["chunks"]}), len(out["chunks"]))
     assert out["sub_queries"] == ["acme pricing"] and not out.get("warnings")
+    with engine.connect() as c:  # A1: saved on the run; one search call for one sub-query
+        row = c.execute(text("SELECT sub_queries, search_calls FROM research_runs WHERE id=:r"),
+                        {"r": run_id}).one()
+    assert row.sub_queries == ["acme pricing"] and row.search_calls == 1
 
 
 async def test_subqueries_capped_and_junk_falls_back(engine, run_id, new_run):

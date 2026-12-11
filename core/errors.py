@@ -19,12 +19,16 @@ class SchemaValidationFailed(AppError):
     code = "SCHEMA_VALIDATION_FAILED"
 
 
-class LLMRefusal(AppError):
-    code = "LLM_REFUSAL"
+class LLMFailure(AppError):
+    code = "LLM_FAILURE"  # the run-level code in API.md
 
 
-class LLMTruncated(AppError):
-    code = "LLM_TRUNCATED"
+class LLMRefusal(LLMFailure):
+    pass
+
+
+class LLMTruncated(LLMFailure):
+    pass
 
 
 class SearchUnavailable(AppError):

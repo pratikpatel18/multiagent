@@ -16,7 +16,7 @@
 - **`FakeLLM`** (`tests/fakes.py`): returns canned JSON keyed by `purpose` (`decompose`, `extract_claims`, `judge_evidence`, `synthesize`, `critique`, `repair`); can be scripted per call (e.g. first critique fails, second passes) and can raise errors to test retries.
 - **Search mock:** `respx` replaces Tavily/SerpAPI HTTP; fixtures in `tests/fixtures/search_*.json`.
 - **Embeddings:** real MiniLM in a session-scoped fixture, or a deterministic hash-based fake for fast tests.
-- **DB:** a throwaway Postgres schema per test session (CI service container or local Compose).
+- **DB:** a separate `research_test` database, created automatically and wiped at the start of each session (the name must contain `test`, or the run aborts). Defaults to the local dev Compose Postgres; set `TEST_DATABASE_URL` otherwise. Locally an unreachable database skips the DB tests; with `CI` set it fails the run instead.
 
 ## 3. Unit test matrix
 

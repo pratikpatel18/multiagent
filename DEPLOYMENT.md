@@ -18,8 +18,8 @@ Windows 11 · Docker Desktop (WSL2 backend, ≥ 4 GB RAM allocated) · Git · Py
 ## 3. First-time setup
 
 ```powershell
-git clone https://github.com/pratikpatel18/multi-agent-research.git
-cd multi-agent-research
+git clone https://github.com/pratikpatel18/multiagent.git
+cd multiagent
 copy .env.example .env
 notepad .env          # set ANTHROPIC_API_KEY, TAVILY_API_KEY, POSTGRES_PASSWORD, API_KEY
 docker compose up -d --build
@@ -189,6 +189,7 @@ jobs:
           --health-cmd "pg_isready -U research" --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       POSTGRES_HOST: localhost
+      TEST_DATABASE_URL: postgresql+psycopg://research:ci@localhost/research_test
       POSTGRES_PASSWORD: ci
       ANTHROPIC_API_KEY: test
       TAVILY_API_KEY: test

@@ -17,9 +17,9 @@
 | Phase | Name | Est. | Status |
 |---|---|---|---|
 | 0 | Setup | ½ d | ☐ |
-| 1 | Core foundations: config, logging, schemas, DB | 3 d | ☐ |
-| 2 | LLM client and tools | 5 d | ☐ |
-| 3 | BaseAgent + **Retrieval Agent** | 3 d | ☐ |
+| 1 | Core foundations: config, logging, schemas, DB | 3 d | ✅ |
+| 2 | LLM client and tools | 5 d | ✅ |
+| 3 | BaseAgent + **Retrieval Agent** | 3 d | ◐ live LLM decomposition pending API credit |
 | 4 | **Verification Agent** | 5 d | ☐ |
 | 5 | **Synthesis Agent** | 3 d | ☐ |
 | 6 | **Critique Agent** | 3 d | ☐ |
@@ -41,11 +41,11 @@
 ---
 
 ## Phase 0: Setup (½ day)
-- [ ] Create repo `multi-agent-research`; add `.gitignore`, `.gitattributes` (LF for scripts/Dockerfiles), `.dockerignore`, MIT license
+- [x] Create repo `multiagent`; add `.gitignore`, `.gitattributes` (LF for scripts/Dockerfiles), `.dockerignore`, MIT license
 - [ ] Move docs into `docs/`, except `AGENTS.md` (stays at the root so coding agents load it; update its links)
-- [ ] Write a short `README.md` stub: what it is, how to run it, what data leaves the machine (polished in Phase 18)
+- [x] Write a short `README.md` stub: what it is, how to run it, what data leaves the machine (polished in Phase 18)
 - [ ] Review and approve [PROJECT_SPECS.md](PROJECT_SPECS.md)
-- [ ] Create `.env.example`; `pyproject.toml` with ruff, mypy, pytest
+- [x] Create `.env.example`; `pyproject.toml` with ruff, mypy, pytest
 - [ ] Create the folder skeleton from [STRUCTURE.md](STRUCTURE.md)
 - [ ] Get Anthropic and Tavily keys; run one raw call to each from a scratch script (both Claude models, with `effort` and a structured output)
 - **Gate:** repo pushed; both APIs return a response; `pytest -q` runs (even with 0 tests)
@@ -178,6 +178,7 @@
 - [ ] `core/events.py` (EventBus with replay)
 - [ ] `scripts/run_once.py "your question"`
 - [ ] Full persistence of every artifact (sources, chunks, claims, evidence, revisions, citations, critiques, report, run totals)
+- [ ] Wire `LLMClient(recorder=...)` to `trace_service.record_llm_call`, call `setup_logging` at startup, and cap each LLM call's timeout to the time left before the deadline
 - **Tests to pass**
   - [ ] Run lifecycle: `queued → running → completed`; failures set `error_code`; totals equal the `llm_calls` sum
   - [ ] Orphaned `running` run becomes `failed/INTERRUPTED` on startup

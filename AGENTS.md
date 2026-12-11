@@ -31,9 +31,11 @@
 1. **Decompose** the query into ≤ `MAX_SUBQUERIES` sub-queries (one per competitor / regulation / topic). Output is validated as `list[str]`; on junk, fall back to the original query.
 2. **Per sub-query, in parallel (semaphore 4):** `web_search(max_results=8)` and `faiss_retriever.search(k=5)`; either can be disabled via `options`.
 3. **Normalise** into chunks with `S#`/`C#` IDs; chunk web text (220 tokens, 40 overlap). If a search result has only a snippet, get the page text with `page_fetcher` first; if that fails, keep the snippet and add warning `snippet_only`. Internal FAISS hits get a run-scoped copy ([DATABASE.md](DATABASE.md) §7).
-4. **Dedupe:** drop exact `content_hash` duplicates; mark near-duplicates (cosine > 0.95) with `duplicate_of`.
+4. **Dedupe:** drop exact `content_hash` duplicates; mark near-duplicates (cosine > 0.95) with `duplicate_of` on the chunk (the `chunk_ref` of the earlier one, only if that chunk was kept). A source is stored with `sources.duplicate_of` when at least half of its kept chunks are near-duplicates of one other source.
 5. **Rank and trim** to `TOP_K_PER_SUBQUERY`, preferring ≥ 2 distinct domains; boost recent chunks for time-sensitive report types.
 6. **Persist** `sources` and `source_chunks`; emit progress.
+
+**Chunk record** (`state["chunks"]`, `schemas/retrieval_schema.py::RetrievedChunk`): `chunk_ref` (`S3-C2`), `source_ref`, `chunk_id` and `source_id` (DB UUIDs), `text`, `origin` (`web` or `internal`), `url`, `title`, `domain`, `publisher_group`, `published_at`, `reliability` (prior, 0-1), `retrieval_score` (cosine to the sub-query), `sub_query_index`, `duplicate_of`. Ordered by source, then chunk number. Later agents read chunks only through this shape.
 
 | Failure | Handling |
 |---|---|

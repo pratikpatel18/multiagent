@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from tenacity import wait_none
 
 from core import llm_client as lc
-from core.errors import LLMRefusal, LLMTruncated, SchemaValidationFailed, StopRun
+from core.errors import LLMFailure, LLMRefusal, LLMTruncated, SchemaValidationFailed, StopRun
 
 
 class Out(BaseModel):
@@ -104,7 +104,8 @@ async def test_fast_tier_prices_and_refusal_truncation(make):
     x = ctx()
     await c.complete(purpose="a", system="s", prompt="p", ctx=x, tier="fast")
     assert x.spent_usd == pytest.approx(0.10) and sdk.calls[0]["model"] == "claude-haiku-5-5"
-    with pytest.raises(LLMRefusal):
+    with pytest.raises(LLMRefusal) as e:
         await c.complete(purpose="a", system="s", prompt="p", ctx=x)
+    assert isinstance(e.value, LLMFailure) and e.value.code == "LLM_FAILURE"
     with pytest.raises(LLMTruncated):
         await c.complete(purpose="a", system="s", prompt="p", ctx=x)

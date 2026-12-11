@@ -141,7 +141,7 @@ Web content is time-sensitive, so it never pollutes the persistent index. **Chun
 | Search provider down | Fallback provider → FAISS-only → fail only if zero chunks (`NO_SOURCES_FOUND`) |
 | Budget exceeded | Stop LLM calls; route to finalize (table in §5) |
 | Timeout | Route to finalize (table in §5) |
-| LLM refusal or truncated output | Treat as a failed call: one retry, then fail the node with `LLM_FAILURE` |
+| LLM refusal or truncated output | Failed call, not retried (the same input gives the same result); fail the node with `LLM_FAILURE` |
 | No claim survives | `INSUFFICIENT_EVIDENCE` |
 | Unsafe URL | Skip and log |
 | DB failure | Short retry; then fail the run |

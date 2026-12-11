@@ -1,7 +1,7 @@
 """Tavily search with SerpAPI fallback. Only module that talks to search providers."""
 import httpx
 from pydantic import BaseModel
-from tenacity import AsyncRetrying, retry_if_exception, stop_after_attempt, wait_exponential
+from tenacity import AsyncRetrying, retry_if_exception, stop_after_attempt, wait_exponential_jitter
 
 from config import get_settings
 from core.errors import SearchUnavailable
@@ -9,7 +9,7 @@ from tools.url_safety import is_safe_url, strip_tracking
 
 TAVILY_URL = "https://api.tavily.com/search"
 SERPAPI_URL = "https://serpapi.com/search.json"
-_WAIT = wait_exponential(multiplier=1, min=1, max=8)  # tests replace with wait_none()
+_WAIT = wait_exponential_jitter(initial=1, max=8)  # tests replace with wait_none()
 _TIMEOUT = 15.0
 
 

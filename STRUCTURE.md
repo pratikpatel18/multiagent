@@ -5,7 +5,7 @@
 ## 1. Repository tree
 
 ```
-multi-agent-research/
+multiagent/
 ├── agents/                      # one class per agent; each ≲ 300 LOC
 │   ├── base.py                  # BaseAgent: tracing, cancel check, events, cost accounting
 │   ├── retrieval_agent.py

@@ -2,6 +2,7 @@ import os
 
 import pytest
 from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 
 from db.session import apply_schema, drop_all
 
@@ -21,17 +22,34 @@ def env(monkeypatch):
     return monkeypatch
 
 
+DEFAULT_TEST_URL = "postgresql+psycopg://research:change-me@127.0.0.1:5432/research_test"
+
+
+def _unavailable(msg: str) -> None:
+    if os.environ.get("CI"):
+        raise RuntimeError(msg)  # in CI a missing database is a failure, never a silent skip
+    pytest.skip(msg)
+
+
 @pytest.fixture(scope="session")
 def engine():
-    url = os.environ.get("TEST_DATABASE_URL")
-    if not url:
-        pytest.skip("set TEST_DATABASE_URL (see docker-compose.dev.yml) to run DB tests")
-    eng = create_engine(url)
+    url = make_url(os.environ.get("TEST_DATABASE_URL", DEFAULT_TEST_URL))
+    if "test" not in (url.database or ""):
+        pytest.exit(f"refusing to wipe database {url.database!r}: its name must contain 'test'", 2)
     try:
+        admin = create_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT")
+        with admin.connect() as c:
+            exists = c.execute(text("SELECT 1 FROM pg_database WHERE datname = :n"),
+                               {"n": url.database}).scalar()
+            if not exists:
+                c.execute(text(f'CREATE DATABASE "{url.database}"'))
+        admin.dispose()
+        eng = create_engine(url)
         with eng.connect() as c:
             c.execute(text("SELECT 1"))
     except Exception as e:  # noqa: BLE001
-        pytest.skip(f"database unreachable: {e.__class__.__name__}")
+        _unavailable(f"test database unreachable ({e.__class__.__name__}); see TESTING.md")
+        return
     drop_all(eng)
     apply_schema(eng)
     yield eng

@@ -91,6 +91,14 @@ def close_trace(conn: Connection, trace_id: int, status: str, output_summary: di
     )
 
 
+def update_retrieval_stats(conn: Connection, run_id: str, sub_queries: list[str],
+                           search_calls: int) -> None:
+    conn.execute(
+        text("UPDATE research_runs SET sub_queries = CAST(:sq AS jsonb), "
+             "search_calls = search_calls + :n WHERE id = :id"),
+        {"sq": json.dumps(sub_queries), "n": search_calls, "id": run_id})
+
+
 def is_cancel_requested(conn: Connection, run_id: str) -> bool:
     return bool(conn.execute(text("SELECT cancel_requested FROM research_runs WHERE id = :id"),
                              {"id": run_id}).scalar())
