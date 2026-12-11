@@ -36,7 +36,7 @@ pip install -e ".[dev]"
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres
 $env:POSTGRES_HOST = "localhost"
 $env:FAISS_INDEX_PATH = "data/faiss/internal.index"
-uvicorn api.main:app --reload --port 8000
+uvicorn api.main:create_app --factory --reload --port 8000
 streamlit run dashboard/app.py          # separate terminal
 ```
 The main Compose file does not publish Postgres. `docker-compose.dev.yml` publishes it to this machine only:
@@ -139,7 +139,7 @@ Use **named volumes** (not Windows bind mounts) for Postgres/FAISS: faster and n
 
 ## 6. Dockerfiles (outline)
 
-**`docker/api.Dockerfile`:** `python:3.11-slim` → install deps from `pyproject.toml` → create non-root user `app` with a home directory → create `/data/faiss` and `/home/app/.cache/huggingface`, owned by `app` → `USER app` → set `HF_HOME` and pre-download the embedding model → copy source → `EXPOSE 8000` → `CMD uvicorn api.main:app --host 0.0.0.0 --port 8000`.
+**`docker/api.Dockerfile`:** `python:3.11-slim` → install deps from `pyproject.toml` → create non-root user `app` with a home directory → create `/data/faiss` and `/home/app/.cache/huggingface`, owned by `app` → `USER app` → set `HF_HOME` and pre-download the embedding model → copy source → `EXPOSE 8000` → `CMD uvicorn api.main:create_app --factory --host 0.0.0.0 --port 8000`.
 **`docker/dashboard.Dockerfile`:** `python:3.11-slim` → `pip install streamlit httpx pandas` → copy `dashboard/` → non-root → `CMD streamlit run app.py --server.port 8501 --server.address 0.0.0.0`.
 Both: `.dockerignore` excludes `.env`, `.git`, `data/`, `__pycache__`, tests; pin base-image versions; create volume mount points with the right owner **before** `USER`, because new named volumes inherit it; keep scripts/Dockerfiles in **LF** line endings.
 

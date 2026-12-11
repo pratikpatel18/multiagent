@@ -29,7 +29,7 @@
 | 10 | API core | 3 d | ◐ live curl example pending Gemini quota |
 | 11 | API extras: SSE, evidence, export, health | 3 d | ✅ |
 | 12 | Knowledge base and demo seed | 2 d | ✅ |
-| 13 | Streamlit dashboard | 4 d | ☐ |
+| 13 | Streamlit dashboard | 4 d | ◐ |
 | 14 | Docker Compose and deployment | 2 d | ☐ |
 | 15 | Quality: coverage, lint, CI | 2 d | ☐ |
 | 16 | Security hardening | 2 d | ☐ |
@@ -221,13 +221,13 @@
 - **Gate:** all tests green; the seeded demo shows a conflict and a failed-then-passed revision
 
 ## Phase 13: Streamlit dashboard (4 days)
-- [ ] Query form with options · live timeline (SSE, polling fallback) · per-agent expanders
-- [ ] Report viewer with clickable `[S3-C2]` popovers · conflict view · confidence colours · critique-score chart · run history
-- [ ] Upload page · metrics page · spot-check labelling · export buttons
+- [x] Query form with options · live timeline (SSE, polling fallback) · per-agent expanders
+- [x] Report viewer with clickable `[S3-C2]` popovers · conflict view · confidence colours · critique-score chart · run history
+- [x] Upload page · metrics page · spot-check labelling · export buttons
 - **Checks to pass** (mostly manual, plus a smoke test of API-client helpers)
-  - [ ] API-client helper functions unit-tested with mocked responses
-  - [ ] Seeded demo renders every view without errors
-  - [ ] Untrusted text rendered escaped (no `unsafe_allow_html` on source text)
+  - [x] API-client helper functions unit-tested with mocked responses
+  - [x] Seeded demo renders every view without errors
+  - [x] Untrusted text rendered escaped (no `unsafe_allow_html` on source text)
   - [ ] A non-technical friend completes a run without help
 - **Gate:** the 3-minute demo script in [FEATURES.md](FEATURES.md) §M runs end to end from the UI
 

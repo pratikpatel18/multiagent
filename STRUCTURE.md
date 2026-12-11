@@ -49,6 +49,8 @@ multiagent/
 │   └── routers/                 # research.py evidence.py stream.py metrics.py health.py (documents.py, benchmarks.py later)
 ├── dashboard/
 │   ├── app.py                   # Streamlit entry (Research · History · Documents · Metrics)
+│   ├── api_client.py            # HTTP client (SSE, polling fallback); no backend imports
+│   ├── helpers.py               # pure: SSE parser, escape_md, view-models
 │   └── components/              # trace_view.py report_view.py conflicts_view.py
 ├── db/
 │   ├── schema.sql               # full DDL (see DATABASE.md)

@@ -1,7 +1,14 @@
 """Read-side queries for the evidence endpoints (sources, claims, citations, revisions, trace, metrics)."""
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import Connection, text
+
+
+def _row(r: Any) -> dict[str, Any]:
+    """A row as a dict with NUMERIC columns as floats: FastAPI would send Decimals as strings."""
+    return {k: float(v) if isinstance(v, Decimal) else v for k, v in dict(r).items()}
+
 
 _BY_REF = "substring({col} from 2)::int"  # S2 before S10
 
@@ -11,13 +18,13 @@ def trace_steps(conn: Connection, run_id: str, since_step: int = 0) -> list[dict
         "SELECT step_index, agent::text AS agent, iteration, status::text AS status, started_at, duration_ms, "
         "tokens_in, tokens_out, cost_usd, input_summary, output_summary, tool_calls FROM agent_traces "
         "WHERE run_id = :r AND step_index > :s ORDER BY step_index"), {"r": run_id, "s": since_step}).mappings()
-    return [dict(r) for r in rows]
+    return [_row(r) for r in rows]
 
 
 def sources(conn: Connection, run_id: str, include_chunks: bool, cited_only: bool) -> list[dict[str, Any]]:
     cited = ("EXISTS (SELECT 1 FROM reports rp JOIN report_citations rc ON rc.revision_id = rp.revision_id "
              "JOIN source_chunks sc ON sc.id = rc.chunk_id WHERE rp.run_id = s.run_id AND sc.source_id = s.id)")
-    rows = [dict(r) for r in conn.execute(text(
+    rows = [_row(r) for r in conn.execute(text(
         f"SELECT s.id, s.source_ref, s.origin::text AS origin, s.title, s.url, s.domain, s.published_at, "
         f"s.reliability_score, d.source_ref AS duplicate_of, {cited} AS cited_in_final FROM sources s "
         f"LEFT JOIN sources d ON d.id = s.duplicate_of WHERE s.run_id = :r "
@@ -29,7 +36,7 @@ def sources(conn: Connection, run_id: str, include_chunks: bool, cited_only: boo
         for c in conn.execute(text(
                 "SELECT source_id, chunk_ref, chunk_index, text, token_count, retrieval_score FROM source_chunks "
                 "WHERE run_id = :r AND source_id IS NOT NULL ORDER BY chunk_index"), {"r": run_id}).mappings():
-            chunks.setdefault(c["source_id"], []).append({k: v for k, v in c.items() if k != "source_id"})
+            chunks.setdefault(c["source_id"], []).append({k: v for k, v in _row(c).items() if k != "source_id"})
     for r in rows:
         r["chunks"] = chunks.get(r["id"], []) if include_chunks else None
         del r["id"]
@@ -38,7 +45,7 @@ def sources(conn: Connection, run_id: str, include_chunks: bool, cited_only: boo
 
 def claims(conn: Connection, run_id: str, status: str | None, subject: str | None,
            include_evidence: bool) -> tuple[dict[str, int], list[dict[str, Any]]]:
-    allc = [dict(r) for r in conn.execute(text(
+    allc = [_row(r) for r in conn.execute(text(
         f"SELECT id, claim_ref, text, subject, status::text AS status, confidence, independent_source_count, "
         f"conflict_group_id, rationale FROM claims WHERE run_id = :r ORDER BY {_BY_REF.format(col='claim_ref')}"),
         {"r": run_id}).mappings()]
