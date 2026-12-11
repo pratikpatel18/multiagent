@@ -1,10 +1,14 @@
-"""The only module that talks to the Anthropic SDK. No `temperature`: depth is set by `effort`."""
+"""The only module that talks to an LLM SDK (Gemini or Anthropic). No `temperature`: depth is set by `effort`."""
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Literal, TypeVar
 
 import anthropic
+import httpx
+from google import genai
+from google.genai import errors as genai_errors
+from google.genai import types as genai_types
 from pydantic import BaseModel, ValidationError
 from tenacity import AsyncRetrying, retry_if_exception, stop_after_attempt, wait_exponential_jitter
 
@@ -16,6 +20,9 @@ Effort = Literal["low", "medium", "high"]
 Tier = Literal["main", "fast"]
 Recorder = Callable[[dict[str, Any]], None]
 _WAIT = wait_exponential_jitter(initial=1, max=8)  # tests replace with wait_none()
+# Gemini thinking tokens count against max_output_tokens and are billed as output.
+_THINKING = {"low": 1024, "medium": 4096, "high": 8192}
+_GEMINI_REFUSAL = {"SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"}
 
 
 @dataclass
@@ -47,6 +54,10 @@ class LLMResult:
 
 
 def _transient(e: BaseException) -> bool:
+    if isinstance(e, genai_errors.APIError):
+        return e.code == 429 or e.code >= 500
+    if isinstance(e, httpx.TransportError):  # Gemini SDK is httpx-based; includes timeouts
+        return True
     if isinstance(e, anthropic.APIStatusError):
         return e.status_code == 429 or e.status_code >= 500
     return isinstance(e, anthropic.APIConnectionError)  # includes timeouts
@@ -56,26 +67,27 @@ class LLMClient:
     def __init__(self, settings: Settings | None = None, sdk: Any = None,
                  recorder: Recorder | None = None):
         self.s = settings or get_settings()
-        self.sdk: Any = sdk or anthropic.AsyncAnthropic(
-            api_key=self.s.anthropic_api_key.get_secret_value(), max_retries=0)
+        self.gemini = self.s.llm_provider == "gemini"
+        if sdk is None:
+            if not self.s.llm_api_key:
+                name = "GEMINI_API_KEY" if self.gemini else "ANTHROPIC_API_KEY"
+                raise ValueError(f"{name} is empty; set it in .env (LLM_PROVIDER={self.s.llm_provider})")
+            sdk = (genai.Client(api_key=self.s.llm_api_key) if self.gemini
+                   else anthropic.AsyncAnthropic(api_key=self.s.llm_api_key, max_retries=0))
+        self.sdk: Any = sdk
         self.recorder = recorder
 
     def _model_and_prices(self, tier: Tier) -> tuple[str, float, float]:
         s = self.s
         if tier == "fast":
-            return s.llm_model_fast, s.price_fast_in_per_mtok, s.price_fast_out_per_mtok
-        return s.llm_model, s.price_in_per_mtok, s.price_out_per_mtok
+            return s.llm_model_fast, s.price_fast_in_per_mtok or 0.0, s.price_fast_out_per_mtok or 0.0
+        return s.llm_model, s.price_in_per_mtok or 0.0, s.price_out_per_mtok or 0.0  # set by Settings
 
     async def complete(self, *, purpose: str, system: str, prompt: str | list[dict],
                        ctx: RunContext, tier: Tier = "main", effort: Effort = "medium",
                        max_tokens: int = 16000, schema: type[BaseModel] | None = None) -> LLMResult:
         ctx.check()  # cancel / timeout / budget, all BEFORE the call
         model, p_in, p_out = self._model_and_prices(tier)
-        messages: Any = [{"role": "user", "content": prompt}] if isinstance(prompt, str) else prompt
-        out_cfg: Any = {"effort": effort}
-        if schema is not None:
-            out_cfg["format"] = {"type": "json_schema",
-                                 "schema": anthropic.transform_schema(schema)}
         t0 = time.monotonic()
         try:
             async for attempt in AsyncRetrying(
@@ -83,24 +95,54 @@ class LLMClient:
                 reraise=True,
             ):
                 with attempt:
-                    resp = await self.sdk.messages.create(
-                        model=model, max_tokens=max_tokens, system=system, messages=messages,
-                        output_config=out_cfg)
-            if resp.stop_reason == "refusal":
+                    text, stop, t_in, t_out = await self._call(
+                        model, system, prompt, effort, max_tokens, schema)
+            if stop == "refusal":
                 raise LLMRefusal(f"{purpose}: model refused")
-            if resp.stop_reason == "max_tokens":
+            if stop == "max_tokens":
                 raise LLMTruncated(f"{purpose}: hit max_tokens={max_tokens}")
         except Exception as e:
             self._record(ctx, purpose, model, effort, 0, 0, 0.0, t0, False, repr(e)[:300])
             raise
-        t_in, t_out = resp.usage.input_tokens, resp.usage.output_tokens
         cost = t_in * p_in / 1e6 + t_out * p_out / 1e6
         ctx.spent_usd += cost
         ctx.tokens_in += t_in
         ctx.tokens_out += t_out
         self._record(ctx, purpose, model, effort, t_in, t_out, cost, t0, True, None)
-        text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
         return LLMResult(text, t_in, t_out, cost)
+
+    async def _call(self, model: str, system: str, prompt: str | list[dict], effort: Effort,
+                    max_tokens: int, schema: type[BaseModel] | None) -> tuple[str, str, int, int]:
+        """One provider call -> (text, stop in ok|refusal|max_tokens, tokens_in, tokens_out)."""
+        if self.gemini:
+            turns = [{"role": "user", "content": prompt}] if isinstance(prompt, str) else prompt
+            contents = [genai_types.Content(role="model" if m["role"] == "assistant" else "user",
+                                            parts=[genai_types.Part(text=m["content"])]) for m in turns]
+            cfg = genai_types.GenerateContentConfig(
+                system_instruction=system, max_output_tokens=max_tokens,
+                thinking_config=genai_types.ThinkingConfig(thinking_budget=_THINKING[effort]),
+                **({"response_mime_type": "application/json",
+                    "response_json_schema": schema.model_json_schema()} if schema else {}))
+            r = await self.sdk.aio.models.generate_content(model=model, contents=contents, config=cfg)
+            u = r.usage_metadata
+            t_in = (u.prompt_token_count or 0) if u else 0
+            t_out = ((u.candidates_token_count or 0) + (u.thoughts_token_count or 0)) if u else 0
+            if not r.candidates:  # the prompt itself was blocked
+                return "", "refusal", t_in, t_out
+            reason = getattr(r.candidates[0].finish_reason, "name", str(r.candidates[0].finish_reason))
+            stop = ("refusal" if reason in _GEMINI_REFUSAL
+                    else "max_tokens" if reason == "MAX_TOKENS" else "ok")
+            return r.text or "", stop, t_in, t_out
+        out_cfg: Any = {"effort": effort}
+        if schema is not None:
+            out_cfg["format"] = {"type": "json_schema", "schema": anthropic.transform_schema(schema)}
+        msgs: Any = [{"role": "user", "content": prompt}] if isinstance(prompt, str) else prompt
+        resp = await self.sdk.messages.create(model=model, max_tokens=max_tokens, system=system,
+                                              messages=msgs, output_config=out_cfg)
+        stop = "refusal" if resp.stop_reason == "refusal" else (
+            "max_tokens" if resp.stop_reason == "max_tokens" else "ok")
+        text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
+        return text, stop, resp.usage.input_tokens, resp.usage.output_tokens
 
     async def complete_json(self, *, purpose: str, system: str, prompt: str, schema: type[T],
                             ctx: RunContext, tier: Tier = "main", effort: Effort = "medium",

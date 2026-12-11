@@ -1,5 +1,6 @@
 """Single source of configuration. Fails fast, naming the offending variable."""
 from functools import lru_cache
+from typing import Literal
 from urllib.parse import quote
 
 from pydantic import Field, SecretStr, model_validator
@@ -8,16 +9,30 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 EMBEDDING_MAX_TOKENS = 256  # all-MiniLM-L6-v2 silently truncates beyond this
 
 
+# shortcut: list prices copied by hand; check provider pricing pages and override via .env.
+_PROVIDER_DEFAULTS = {
+    "gemini": {"llm_model": "gemini-2.5-pro", "llm_model_fast": "gemini-2.5-flash",
+               "price_in_per_mtok": 1.25, "price_out_per_mtok": 10.0,
+               "price_fast_in_per_mtok": 0.30, "price_fast_out_per_mtok": 2.50},
+    "anthropic": {"llm_model": "claude-sonnet-5-5", "llm_model_fast": "claude-haiku-5-5",
+                  "price_in_per_mtok": 2.0, "price_out_per_mtok": 10.0,
+                  "price_fast_in_per_mtok": 0.10, "price_fast_out_per_mtok": 0.50},
+}
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    anthropic_api_key: SecretStr
-    llm_model: str = "claude-sonnet-5-5"
-    llm_model_fast: str = "claude-haiku-5-5"
-    price_in_per_mtok: float = Field(2.00, gt=0)
-    price_out_per_mtok: float = Field(10.00, gt=0)
-    price_fast_in_per_mtok: float = Field(0.10, gt=0)
-    price_fast_out_per_mtok: float = Field(0.50, gt=0)
+    llm_provider: Literal["gemini", "anthropic"] = "gemini"
+    gemini_api_key: SecretStr = SecretStr("")  # blank until pasted into .env; LLMClient fails clearly
+    anthropic_api_key: SecretStr = SecretStr("")
+    # Unset -> the provider's default (see _PROVIDER_DEFAULTS); prices are USD per million tokens.
+    llm_model: str = ""
+    llm_model_fast: str = ""
+    price_in_per_mtok: float | None = Field(None, gt=0)
+    price_out_per_mtok: float | None = Field(None, gt=0)
+    price_fast_in_per_mtok: float | None = Field(None, gt=0)
+    price_fast_out_per_mtok: float | None = Field(None, gt=0)
     tavily_api_key: SecretStr
     serpapi_api_key: SecretStr = SecretStr("")
 
@@ -49,6 +64,9 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _cross_checks(self) -> "Settings":
+        for k, v in _PROVIDER_DEFAULTS[self.llm_provider].items():
+            if not getattr(self, k):
+                setattr(self, k, v)
         if self.chunk_size_tokens >= EMBEDDING_MAX_TOKENS:
             raise ValueError(
                 f"CHUNK_SIZE_TOKENS must be below {EMBEDDING_MAX_TOKENS}, got {self.chunk_size_tokens}"
@@ -56,6 +74,11 @@ class Settings(BaseSettings):
         if self.chunk_overlap_tokens >= self.chunk_size_tokens:
             raise ValueError("CHUNK_OVERLAP_TOKENS must be less than CHUNK_SIZE_TOKENS")
         return self
+
+    @property
+    def llm_api_key(self) -> str:
+        key = self.gemini_api_key if self.llm_provider == "gemini" else self.anthropic_api_key
+        return key.get_secret_value()
 
     @property
     def database_url(self) -> str:

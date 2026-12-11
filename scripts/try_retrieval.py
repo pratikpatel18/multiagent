@@ -1,4 +1,4 @@
-"""Phase 3 gate: one live retrieval. Uses the real LLM for decomposition when ANTHROPIC_API_KEY is
+"""Phase 3 gate: one live retrieval. Uses the real LLM for decomposition when the provider's API key is
 a real key; otherwise decomposition falls back to the original query. Needs local Postgres.
 Run: python -m scripts.try_retrieval "your query"
 """
@@ -18,13 +18,12 @@ from db.session import get_engine
 
 class NoLLM:
     async def complete_json(self, **kw):
-        raise SchemaValidationFailed("no Anthropic key; using the original query")
+        raise SchemaValidationFailed("no LLM key; using the original query")
 
 
 async def main(q: str) -> None:
     s, engine = get_settings(), get_engine()
-    real = s.anthropic_api_key.get_secret_value().startswith("sk-ant-") and "placeholder" not in \
-        s.anthropic_api_key.get_secret_value()
+    real = bool(s.llm_api_key) and "placeholder" not in s.llm_api_key
     with engine.begin() as c:
         rid = str(ts.create_run(c, q))
     try:

@@ -21,7 +21,7 @@ Windows 11 · Docker Desktop (WSL2 backend, ≥ 4 GB RAM allocated) · Git · Py
 git clone https://github.com/pratikpatel18/multiagent.git
 cd multiagent
 copy .env.example .env
-notepad .env          # set ANTHROPIC_API_KEY, TAVILY_API_KEY, POSTGRES_PASSWORD, API_KEY
+notepad .env          # set GEMINI_API_KEY (or ANTHROPIC_API_KEY with LLM_PROVIDER=anthropic), TAVILY_API_KEY, POSTGRES_PASSWORD, API_KEY
 docker compose up -d --build
 docker compose ps     # all services should be healthy
 docker compose exec api python -m scripts.seed_demo_data   # optional: demo data, zero API spend
@@ -49,6 +49,8 @@ services:
 ## 4. `.env.example`
 
 ```ini
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=
 ANTHROPIC_API_KEY=
 LLM_MODEL=claude-sonnet-5-5
 LLM_MODEL_FAST=claude-haiku-5-5
@@ -191,7 +193,7 @@ jobs:
       POSTGRES_HOST: localhost
       TEST_DATABASE_URL: postgresql+psycopg://research:ci@localhost/research_test
       POSTGRES_PASSWORD: ci
-      ANTHROPIC_API_KEY: test
+      GEMINI_API_KEY: test
       TAVILY_API_KEY: test
       API_KEY: ci-key
       PRICE_IN_PER_MTOK: "2.00"

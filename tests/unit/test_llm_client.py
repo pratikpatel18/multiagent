@@ -40,6 +40,7 @@ def status_err(code):
 @pytest.fixture
 def make(env, monkeypatch):
     monkeypatch.setattr(lc, "_WAIT", wait_none())
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
     from config import Settings
 
     def _make(*items):
@@ -109,3 +110,78 @@ async def test_fast_tier_prices_and_refusal_truncation(make):
     assert isinstance(e.value, LLMFailure) and e.value.code == "LLM_FAILURE"
     with pytest.raises(LLMTruncated):
         await c.complete(purpose="a", system="s", prompt="p", ctx=x)
+
+
+# ---- Gemini path -------------------------------------------------------------------------
+from google.genai import errors as genai_errors
+
+
+class GResp:
+    def __init__(self, text='{"answer": "ok"}', finish="STOP", t_in=1000, t_out=300, thoughts=200, blocked=False):
+        self.text = text
+        self.candidates = [] if blocked else [type("C", (), {"finish_reason": type("F", (), {"name": finish})()})()]
+        self.usage_metadata = type("U", (), {"prompt_token_count": t_in, "candidates_token_count": t_out,
+                                             "thoughts_token_count": thoughts})()
+
+
+class GSDK:
+    def __init__(self, *items):
+        self.items, self.calls = list(items), []
+        self.aio = type("A", (), {"models": self})()
+
+    async def generate_content(self, **kw):
+        self.calls.append(kw)
+        item = self.items.pop(0)
+        if isinstance(item, BaseException):
+            raise item
+        return item
+
+
+@pytest.fixture
+def gmake(env, monkeypatch):
+    monkeypatch.setattr(lc, "_WAIT", wait_none())
+    from config import Settings
+
+    def _make(*items):
+        sdk = GSDK(*items)
+        return lc.LLMClient(Settings(_env_file=None), sdk), sdk
+    return _make
+
+
+async def test_gemini_is_default_provider_with_defaults(env):
+    from config import Settings
+    s = Settings(_env_file=None)
+    assert s.llm_provider == "gemini" and s.llm_model.startswith("gemini") and s.price_in_per_mtok > 0
+
+
+async def test_gemini_json_call_cost_includes_thinking_and_sends_schema(gmake):
+    c, sdk = gmake(GResp())
+    cx = ctx()
+    out = await c.complete_json(purpose="x", system="s", prompt="p", schema=Out, ctx=cx, effort="low")
+    cfg = sdk.calls[0]["config"]
+    assert out.answer == "ok" and cfg.response_mime_type == "application/json"
+    assert cfg.response_json_schema["properties"]["answer"] and cfg.thinking_config.thinking_budget == 1024
+    assert cx.tokens_out == 500 and cx.spent_usd == pytest.approx(1000 * 1.25 / 1e6 + 500 * 10 / 1e6)
+
+
+async def test_gemini_repair_turns_use_model_role(gmake):
+    c, sdk = gmake(GResp("not json"), GResp())
+    await c.complete_json(purpose="x", system="s", prompt="p", schema=Out, ctx=ctx())
+    assert [m.role for m in sdk.calls[1]["contents"]] == ["user", "model", "user"]
+
+
+async def test_gemini_429_retried_and_safety_max_tokens_typed(gmake):
+    c, sdk = gmake(genai_errors.APIError(429, {"error": {"message": "slow"}}), GResp("hi"))
+    assert (await c.complete(purpose="x", system="s", prompt="p", ctx=ctx())).text == "hi" and len(sdk.calls) == 2
+    for resp, exc in [(GResp(finish="SAFETY"), LLMRefusal), (GResp(blocked=True), LLMRefusal),
+                      (GResp(finish="MAX_TOKENS"), LLMTruncated)]:
+        c, _ = gmake(resp)
+        with pytest.raises(exc):
+            await c.complete(purpose="x", system="s", prompt="p", ctx=ctx())
+
+
+async def test_blank_key_fails_clearly(env):
+    from config import Settings
+    env.setenv("GEMINI_API_KEY", "")
+    with pytest.raises(ValueError, match="GEMINI_API_KEY"):
+        lc.LLMClient(Settings(_env_file=None))

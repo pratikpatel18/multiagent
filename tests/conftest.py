@@ -7,7 +7,6 @@ from sqlalchemy.engine import make_url
 from db.session import apply_schema, drop_all
 
 REQUIRED = {
-    "ANTHROPIC_API_KEY": "sk-ant-test-key-123456",
     "TAVILY_API_KEY": "tvly-test-key-123456",
     "POSTGRES_PASSWORD": "pw",
     "API_KEY": "apikey",
@@ -19,6 +18,8 @@ def env(monkeypatch):
     monkeypatch.chdir(os.path.dirname(__file__))  # avoid picking up a developer's .env
     for k, v in REQUIRED.items():
         monkeypatch.setenv(k, v)
+    monkeypatch.setenv("GEMINI_API_KEY", "gem-test-key-123456")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key-123456")
     return monkeypatch
 
 
