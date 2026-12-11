@@ -135,7 +135,7 @@ Filters: `status`, `outcome`, `report_type`, `q` (substring), `created_after`, `
 ## 6. Document (knowledge base) endpoints
 
 `POST /documents` (multipart): `file` (`.txt .md .pdf` text-based `.docx`, ≤ `MAX_UPLOAD_MB`), optional `title`, `doc_type` (`competitor_brief|policy|report|other`), `source_uri`, `metadata` (JSON string). Pipeline: extract → chunk (220/40) → embed → add to FAISS → persist chunks → save index. **201** `{document_id, title, doc_type, num_chunks, ingested_at}`. Errors: 409 duplicate hash, 413, 415 (scanned PDFs rejected), 422.
-`GET /documents` (`doc_type`, `q`, `limit`, `offset`) · `GET /documents/{id}` (metadata + first 3 chunks) · `DELETE /documents/{id}` → **202** `{"status":"reindexing"}` · `POST /documents/reindex` → **202**; completion visible at `GET /health` → `faiss.status`.
+`GET /documents` (`doc_type`, `q`, `limit`, `offset`) · `GET /documents/{id}` (metadata + first 3 chunks) · `DELETE /documents/{id}` → **200** `{"status":"deleted","vectors":N}` (the document is removed and the index rebuilt before the response, in one transaction; its chunk text and the file hash go with it, so the same file can be uploaded again) · `POST /documents/reindex` → **200** `{"status":"reindexed","vectors":N}`. `GET /health` → `faiss.consistent_with_db` shows whether the index matches the database; the API repairs a mismatch at startup.
 
 ## 7. Benchmarks and metrics
 

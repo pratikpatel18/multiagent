@@ -41,3 +41,19 @@ class InsufficientEvidence(AppError):
 
 class NoSourcesFound(AppError):
     code = "NO_SOURCES_FOUND"
+
+
+class DuplicateDocument(AppError):
+    code = "DUPLICATE_DOCUMENT"
+
+
+class UnsupportedMedia(AppError):
+    code = "UNSUPPORTED_MEDIA_TYPE"
+
+
+class EmptyDocument(AppError):
+    code = "VALIDATION_ERROR"
+
+
+class DocumentNotFound(AppError):
+    code = "NOT_FOUND"

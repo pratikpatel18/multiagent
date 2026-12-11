@@ -28,7 +28,7 @@
 | 9 | Run service, CLI, first live end-to-end | 2 d | ◐ live end-to-end pending Gemini quota |
 | 10 | API core | 3 d | ◐ live curl example pending Gemini quota |
 | 11 | API extras: SSE, evidence, export, health | 3 d | ✅ |
-| 12 | Knowledge base and demo seed | 2 d | ☐ |
+| 12 | Knowledge base and demo seed | 2 d | ✅ |
 | 13 | Streamlit dashboard | 4 d | ☐ |
 | 14 | Docker Compose and deployment | 2 d | ☐ |
 | 15 | Quality: coverage, lint, CI | 2 d | ☐ |
@@ -211,13 +211,13 @@
 - **Gate:** all tests green; every endpoint in the [API.md](API.md) table responds as documented, except `/documents` (Phase 12) and `/benchmarks` (Phase 17)
 
 ## Phase 12: Knowledge base and demo seed (2 days)
-- [ ] `/documents` upload (txt/md, then pdf/docx), list, get, delete, reindex
-- [ ] `scripts/ingest_documents.py`, `scripts/seed_demo_data.py` (conflict pair, fail→pass revision, zero API spend)
+- [x] `/documents` upload (txt/md, then pdf/docx), list, get, delete, reindex
+- [x] `scripts/ingest_documents.py`, `scripts/seed_demo_data.py` (conflict pair, fail→pass revision, zero API spend)
 - **Tests to pass**
-  - [ ] Upload → chunks in DB and FAISS; duplicate hash → 409; `.exe` → 415; oversize → 413
-  - [ ] Delete → reindex; DB/FAISS counts consistent; scanned PDF rejected clearly
-  - [ ] A run using an ingested document cites it as `origin=internal`; the citation still resolves after the document is deleted
-  - [ ] Seed script is idempotent and runs offline
+  - [x] Upload → chunks in DB and FAISS; duplicate hash → 409; `.exe` → 415; oversize → 413
+  - [x] Delete → reindex; DB/FAISS counts consistent; scanned PDF rejected clearly
+  - [x] A run using an ingested document cites it as `origin=internal`; the citation still resolves after the document is deleted
+  - [x] Seed script is idempotent and runs offline
 - **Gate:** all tests green; the seeded demo shows a conflict and a failed-then-passed revision
 
 ## Phase 13: Streamlit dashboard (4 days)

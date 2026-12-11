@@ -1,5 +1,6 @@
 """App factory: lifespan (seed key, load model + FAISS, recover orphans), CORS, request-ID, rate headers."""
 import logging
+import threading
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -10,10 +11,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.deps import RateLimiter, seed_api_key
 from api.errors import error_response, install_error_handlers
-from api.routers import evidence, health, metrics, research, stream
+from api.routers import documents, evidence, health, metrics, research, stream
 from config import Settings, get_settings
 from core.logging_setup import setup_logging
 from db.session import get_engine
+from services.document_service import DocumentService
 from services.run_service import RunService
 from tools.faiss_retriever import FaissRetriever
 
@@ -35,6 +37,7 @@ def create_app(settings: Settings | None = None, engine: Any = None, run_service
         app.state.model_loaded = True
         if app.state.faiss is None:
             app.state.faiss = FaissRetriever(s.faiss_index_path)
+        DocumentService(eng, app.state.faiss, s, app.state.kb_lock).ensure_consistent()
         log.info("recovered %d interrupted run(s)", app.state.run_service.recover_orphans())
         yield
 
@@ -42,6 +45,7 @@ def create_app(settings: Settings | None = None, engine: Any = None, run_service
     app.state.settings, app.state.engine, app.state.limiter = s, eng, RateLimiter()
     app.state.run_service = run_service or RunService(eng, s)
     app.state.faiss, app.state.model_loaded = faiss, False
+    app.state.kb_lock = threading.Lock()  # one knowledge-base writer at a time
     install_error_handlers(app)
     app.add_middleware(CORSMiddleware, allow_origins=[DASHBOARD_ORIGIN], allow_methods=["*"],
                        allow_headers=["*"], expose_headers=["X-Request-ID", "Retry-After", "X-RateLimit-Limit",
@@ -62,6 +66,6 @@ def create_app(settings: Settings | None = None, engine: Any = None, run_service
 
     app.include_router(health.router)
     app.include_router(research.router)
-    for r in (evidence.router, stream.router, metrics.router):
+    for r in (evidence.router, stream.router, metrics.router, documents.router):
         app.include_router(r)
     return app
