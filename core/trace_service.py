@@ -46,3 +46,16 @@ def get_run(conn: Connection, run_id: UUID) -> dict[str, Any] | None:
         text("SELECT * FROM research_runs WHERE id = :id"), {"id": run_id}
     ).mappings().first()
     return dict(row) if row else None
+
+
+def record_llm_call(conn: Connection, call: dict[str, Any]) -> None:
+    """Ledger row for one LLM call; `call` is what LLMClient's recorder passes."""
+    conn.execute(
+        text(
+            "INSERT INTO llm_calls (run_id, purpose, model, effort, prompt_tokens, "
+            "completion_tokens, latency_ms, cost_usd, success, error) VALUES "
+            "(:run_id, :purpose, :model, :effort, :prompt_tokens, :completion_tokens, "
+            ":latency_ms, :cost_usd, :success, :error)"
+        ),
+        call,
+    )

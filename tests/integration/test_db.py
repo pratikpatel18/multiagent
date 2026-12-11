@@ -27,3 +27,11 @@ def test_views_select_empty_and_seeded(conn, view):
     rid = ts.create_run(conn, "what is acme pricing")
     ts.update_status(conn, rid, "completed", outcome="passed")
     conn.execute(text(f"SELECT * FROM {view}")).fetchall()
+
+
+def test_llm_call_ledger(conn):
+    rid = ts.create_run(conn, "what is acme pricing")
+    ts.record_llm_call(conn, {"run_id": rid, "purpose": "decompose", "model": "m", "effort": "low",
+                              "prompt_tokens": 10, "completion_tokens": 5, "latency_ms": 3,
+                              "cost_usd": 0.001, "success": True, "error": None})
+    assert conn.execute(text("SELECT count(*) FROM llm_calls WHERE run_id=:r"), {"r": rid}).scalar() == 1

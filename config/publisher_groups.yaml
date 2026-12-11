@@ -1,0 +1,6 @@
+# Syndication / parent groups: sources in one group count as ONE independent source.
+# domain -> group name. Unlisted domains are their own group.
+prnewswire.com: wire
+businesswire.com: wire
+globenewswire.com: wire
+apnews.com: ap

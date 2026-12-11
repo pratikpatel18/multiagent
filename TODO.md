@@ -66,17 +66,17 @@
 - **Gate:** all tests green; schema and views apply cleanly on an empty database
 
 ## Phase 2: LLM client and tools (5 days)
-- [ ] `core/llm_client.py`: `complete`, `complete_json` (structured outputs, `effort`, no `temperature`), retries (transient only), one repair retry, cost accounting, `llm_calls` ledger, budget check before each call
-- [ ] `tests/fakes.py`: `FakeLLM` keyed by `purpose`, scriptable per call, can raise errors
-- [ ] Tools: `chunker`, `url_safety`, `embed_service`, `faiss_retriever`, `web_search` (Tavily + SerpAPI fallback), `page_fetcher`, `citation_checker` (`embed_service` lives in `core/`)
+- [x] `core/llm_client.py`: `complete`, `complete_json` (structured outputs, `effort`, no `temperature`), retries (transient only), one repair retry, cost accounting, `llm_calls` ledger, budget check before each call
+- [x] `tests/fakes.py`: `FakeLLM` keyed by `purpose`, scriptable per call, can raise errors
+- [x] Tools: `chunker`, `url_safety`, `embed_service`, `faiss_retriever`, `web_search` (Tavily + SerpAPI fallback), `page_fetcher`, `citation_checker` (`embed_service` lives in `core/`)
 - **Tests to pass**
-  - [ ] LLM client: 429 retried then succeeds; 400 not retried; invalid JSON → one repair call; second failure raises typed error; cost accumulates; budget exceeded raises **before** the call
-  - [ ] Page fetcher: redirect to a private IP blocked; oversize, non-HTML and timeout return `None`
-  - [ ] Chunker: size/overlap respected, never above 256 model tokens, sentence boundaries, offsets correct
-  - [ ] `url_safety`: rejects `127.0.0.1`, `10.0.0.5`, `169.254.169.254`, `file://`, redirect to a private IP; `registrable_domain("bbc.co.uk")` correct
-  - [ ] FAISS: add → search returns the nearest; save → load survives restart; similarity floor applied; DB/FAISS count check detects mismatch
-  - [ ] Web search (respx mock): Tavily 429 → SerpAPI used; both fail → typed error; unsafe URLs filtered; tracking params stripped
-  - [ ] Citation checker: unknown ID, uncited statement, uncited numeric table cell, numeric mismatch, weak support each flagged; valid citation passes
+  - [x] LLM client: 429 retried then succeeds; 400 not retried; invalid JSON → one repair call; second failure raises typed error; cost accumulates; budget exceeded raises **before** the call
+  - [x] Page fetcher: redirect to a private IP blocked; oversize, non-HTML and timeout return `None`
+  - [x] Chunker: size/overlap respected, never above 256 model tokens, sentence boundaries, offsets correct
+  - [x] `url_safety`: rejects `127.0.0.1`, `10.0.0.5`, `169.254.169.254`, `file://`, redirect to a private IP; `registrable_domain("bbc.co.uk")` correct
+  - [x] FAISS: add → search returns the nearest; save → load survives restart; similarity floor applied; DB/FAISS count check detects mismatch
+  - [x] Web search (respx mock): Tavily 429 → SerpAPI used; both fail → typed error; unsafe URLs filtered; tracking params stripped
+  - [x] Citation checker: unknown ID, uncited statement, uncited numeric table cell, numeric mismatch, weak support each flagged; valid citation passes
 - **Gate:** every tool works standalone; unit tests green; one real Tavily search printed from a script
 
 ## Phase 3: BaseAgent + Retrieval Agent (3 days)

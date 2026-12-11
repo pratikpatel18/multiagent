@@ -13,7 +13,7 @@ REQUIRED = {
 }
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def env(monkeypatch):
     monkeypatch.chdir(os.path.dirname(__file__))  # avoid picking up a developer's .env
     for k, v in REQUIRED.items():
